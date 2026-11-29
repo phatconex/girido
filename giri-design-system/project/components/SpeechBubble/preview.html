@@ -1,6 +1,16 @@
-<!-- @dsCard group="Linh vật" height=260 -->
-<style>body{margin:0}</style>
-<div class="gg gg-stage gg-stage--deep">
-  <div class="gg-talk"><span id="m"></span><p class="gg-bubble"><span class="gg-tag">Giri</span>Xong 3 việc rồi, cây uống no nước! Còn 2 việc nữa thôi.</p></div>
+<!-- @dsCard group="Linh vật" height=330 -->
+<style>body{margin:0}.pair{display:grid;justify-items:start;gap:8px}</style>
+<div class="gg gg-stage gg-stage--deep" style="gap:var(--space-8);align-items:flex-end">
+  <div class="pair">
+    <p class="gg-bubble mk-bubble-down" style="max-width:300px;margin:0"><span class="gg-tag">Giri</span><span class="mk-hello">Dậy chưa đó bồ ơi? Mình mới măm xong mớ lá non, full pin rồi nè.</span><span>Có 3 việc đang chờ nè. Xong hết là có cây mới liền!</span></p>
+    <span id="g1"></span>
+  </div>
+  <div class="pair">
+    <p class="gg-bubble mk-bubble-down" style="max-width:300px;margin:0"><span class="gg-tag">Giri</span><span class="mk-hello">Tối rồi nè bồ ơi! Ôm cái nè. Làm được nhiêu hay nhiêu, hong sao hết.</span><span>Còn 2 việc từ bữa trước á. Mang qua hôm nay luôn hong?</span></p>
+    <span id="g2"></span>
+  </div>
 </div>
-<script>document.getElementById('m').innerHTML = Giri.mascot('happy', 130);</script>
+<script>
+document.getElementById('g1').innerHTML = Giri.mascot('happy', 110);
+document.getElementById('g2').innerHTML = Giri.mascot('sad', 110);
+</script>

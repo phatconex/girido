@@ -4,6 +4,9 @@ import './styles/tokens.css';
 import './styles/components.css';
 import './styles/app.css';
 import App from './App';
+import { registerServiceWorker } from './install';
+
+registerServiceWorker();
 
 createRoot(document.getElementById('app')!).render(
   <StrictMode>

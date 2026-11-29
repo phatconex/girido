@@ -1,0 +1,34 @@
+<!-- @dsCard group="Nhập liệu" height=440 -->
+<style>body{margin:0}.ds-pad{padding:24px;background:var(--bg-deep);min-height:100%;box-sizing:border-box}.paper{width:100%;max-width:620px}</style>
+<div class="gg ds-pad">
+  <div class="mk-frame paper"><div class="mk-paper">
+    <section class="mk-sec">
+      <p class="mk-group">Nhắc nhở</p>
+      <div class="mk-set">
+        <button class="mk-switch" id="sw1" type="button" role="switch" aria-checked="true" aria-label="Nhắc uống nước"><span></span></button>
+        <p class="mk-set__text"><b>Nhắc uống nước</b>Nhắc lại sau mỗi</p>
+        <label class="mk-min"><input class="gg-input" id="m1" type="number" value="45" min="1" max="480" aria-label="Số phút giữa hai lần nhắc uống nước">phút</label>
+      </div>
+      <div class="mk-set">
+        <button class="mk-switch" id="sw2" type="button" role="switch" aria-checked="false" aria-label="Nhắc đứng dậy"><span></span></button>
+        <p class="mk-set__text"><b>Nhắc đứng dậy</b>Nhắc lại sau mỗi</p>
+        <label class="mk-min"><input class="gg-input" id="m2" type="number" value="60" min="1" max="480" disabled aria-label="Số phút giữa hai lần nhắc đứng dậy">phút</label>
+      </div>
+      <div class="mk-set">
+        <button class="mk-switch" id="sw3" type="button" role="switch" aria-checked="true" aria-label="Âm báo"><span></span></button>
+        <p class="mk-set__text"><b>Âm báo</b>Cho nhắc nhở và pomodoro</p>
+        <label class="mk-vol">Âm lượng<input id="vol" type="range" min="0" max="100" step="5" value="70" aria-label="Âm lượng âm báo"></label>
+      </div>
+      <p class="gg-muted">Girido chỉ nhắc được khi đang mở trong một tab.</p>
+    </section>
+  </div></div>
+</div>
+<script>
+document.querySelectorAll('.mk-switch').forEach(function (s) {
+  s.addEventListener('click', function () {
+    var on = s.getAttribute('aria-checked') !== 'true';
+    s.setAttribute('aria-checked', on);
+    var input = s.parentNode.querySelector('.mk-min input, .mk-vol input'); if (input) input.disabled = !on;
+  });
+});
+</script>

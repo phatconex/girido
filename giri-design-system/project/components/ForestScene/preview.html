@@ -1,16 +1,21 @@
-<!-- @dsCard group="Bề mặt" height=380 -->
-<style>body{margin:0}.scene{min-height:360px;padding:var(--space-6) var(--space-5) var(--space-5);display:flex;flex-direction:column;justify-content:space-between}</style>
-<div class="gg gg-forest scene">
-  <span class="gg-cloud" style="left:8%;top:28px"></span>
-  <span class="gg-cloud" style="left:62%;top:64px;animation-delay:-6s"></span>
-  <span class="gg-cloud" style="left:36%;top:120px;transform:scale(.7);animation-delay:-3s"></span>
-  <p class="gg-display">Khu rừng của bạn</p>
-  <div class="gg-forest__trees" id="trees"></div>
-  <div class="gg-talk"><span id="g"></span><p class="gg-bubble"><span class="gg-tag">Giri</span>Rừng hôm nay mát ghê. Mình tưới cây nào trước?</p></div>
+<!-- @dsCard group="Bề mặt" height=460 -->
+<style>body{margin:0;min-height:460px}.sky{position:relative;z-index:1;display:flex;gap:8px;padding:16px}</style>
+<div class="gg">
+  <div class="sky gg-tabs" role="tablist" aria-label="Giờ trong ngày" style="width:max-content;margin:16px">
+    <button class="gg-tab" role="tab" id="sky-day" aria-selected="true" data-sky="day">Sáng</button>
+    <button class="gg-tab" role="tab" id="sky-dusk" aria-selected="false" data-sky="dusk">Chiều</button>
+    <button class="gg-tab" role="tab" id="sky-night" aria-selected="false" data-sky="night">Tối</button>
+  </div>
+  <div id="scene"></div>
 </div>
 <script>
-var set = [['thong', 4, 96], ['xoai', 5, 120], ['huongduong', 5, 80], ['phuong', 4, 110]], html = '';
-set.forEach(function (s) { html += Giri.plant(s[1], s[0], s[2]); });
-document.getElementById('trees').innerHTML = html;
-document.getElementById('g').innerHTML = Giri.mascot('happy', 120);
+document.getElementById('scene').innerHTML = Giri.scene();
+var tabs = document.querySelectorAll('[data-sky]');
+tabs.forEach(function (t) {
+  if (!t.classList.contains('gg-tab')) return;
+  t.addEventListener('click', function () {
+    document.documentElement.setAttribute('data-sky', t.getAttribute('data-sky'));
+    document.querySelectorAll('.gg-tab').forEach(function (o) { o.setAttribute('aria-selected', o === t ? 'true' : 'false'); });
+  });
+});
 </script>

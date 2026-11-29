@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "tokens": "node scripts/build-tokens.mjs"
+    "tokens": "node scripts/build-tokens.mjs",
+    "design-system": "node scripts/build-design-system.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

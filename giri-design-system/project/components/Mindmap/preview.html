@@ -1,0 +1,37 @@
+<!-- @dsCard group="Project" height=470 width=1080 -->
+<style>body{margin:0}.ds-pad{padding:24px;background:var(--bg-deep);min-height:100%;box-sizing:border-box}.wrap{width:100%;max-width:1000px}</style>
+<div class="gg ds-pad">
+  <div class="mk-frame wrap"><div class="mk-paper"><div class="mk-mindwrap"><div class="mk-mind" id="mind"></div></div></div></div>
+</div>
+<script>
+var ROW = 50, X = [0, 262, 572], MIN = 96;
+var branches = [
+  { name: 'Thương hiệu EDNIX hoàn chỉnh', num: '01', leaves: [['Chốt logo', 'Hôm nay', 'sun', true], ['Chốt bảng màu và font theo design system', 'Hôm nay', 'sun', false], ['Viết một câu mô tả EDNIX', 'Chưa hẹn', 'open', false]] },
+  { name: 'SaaS bán được cho nhiều trung tâm tiếng Anh trên toàn quốc trong năm nay', num: '02', leaves: [] },
+  { name: 'Website giới thiệu EDNIX', num: '03', leaves: [['Viết nội dung trang chủ', 'Trễ 10/11', 'ember', false]] }
+];
+var html = '', links = '', y = 8, centers = [], total = 0, done = 0;
+branches.forEach(function (b) {
+  var rows = b.leaves.length + 1, block = Math.max(rows * ROW, MIN), top = y, wy = top + block / 2 - 5, n = 0, leaves = '';
+  y = top + (block - rows * ROW) / 2;
+  b.leaves.forEach(function (l) {
+    total++; if (l[3]) { done++; n++; }
+    var chip = l[2] === 'sun' ? ' gg-chip--sun' : l[2] === 'ember' ? ' gg-chip--ember' : l[2] === 'open' ? ' mk-chip--open' : '';
+    leaves += '<div class="mk-node mk-leaf' + (l[3] ? ' is-done' : '') + '" style="left:' + X[2] + 'px;top:' + y + 'px"><button class="mk-leaf__dot" type="button" aria-pressed="' + l[3] + '" aria-label="Xong: ' + l[0] + '">' + (l[3] ? '✓' : '') + '</button><button class="mk-leaf__text" type="button">' + l[0] + '</button><span class="gg-chip' + chip + '">' + l[1] + '</span></div>';
+    links += '<path class="mk-link' + (l[3] ? ' mk-link--done' : '') + '" d="M' + (X[1] + 250) + ' ' + wy + ' C' + (X[1] + 290) + ' ' + wy + ' ' + (X[2] - 44) + ' ' + (y + 20) + ' ' + X[2] + ' ' + (y + 20) + '"/>';
+    y += ROW;
+  });
+  leaves += '<button class="mk-node mk-leaf mk-leaf--add" type="button" style="left:' + X[2] + 'px;top:' + y + 'px">+ Thêm việc</button>';
+  var cls = b.leaves.length && n === b.leaves.length ? ' is-done' : n ? ' is-now' : '';
+  html += '<button class="mk-node mk-work gg-work' + cls + '" type="button" style="left:' + X[1] + 'px;top:' + (wy - 38) + 'px"><span class="gg-work__num">' + b.num + '</span><span class="gg-work__name"><span class="mk-work__title">' + b.name + '</span><span class="gg-work__meta">' + n + ' / ' + b.leaves.length + ' việc</span></span></button>' + leaves;
+  centers.push(wy);
+  y = top + block + 12;
+});
+html += '<button class="mk-node mk-leaf mk-leaf--add" type="button" style="left:' + X[1] + 'px;top:' + y + 'px">+ Thêm công việc</button>';
+var ry = (centers[0] + centers[centers.length - 1]) / 2, pct = Math.floor(done * 100 / total);
+centers.forEach(function (c) { links += '<path class="mk-link" d="M190 ' + ry + ' C230 ' + ry + ' 222 ' + c + ' ' + X[1] + ' ' + c + '"/>'; });
+var root = '<div class="mk-node mk-root" style="left:0;top:' + (ry - 64) + 'px"><p class="mk-root__name">EDNIX</p><span class="gg-chip">' + done + ' / ' + total + ' việc · ' + pct + '%</span><div class="gg-progress gg-progress--leaf" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Tiến độ của EDNIX"><div class="gg-progress__fill" style="--value:' + pct + '%"></div></div></div>';
+var mind = document.getElementById('mind');
+mind.style.height = (y + 56) + 'px';
+mind.innerHTML = '<svg aria-hidden="true">' + links + '</svg>' + root + html;
+</script>

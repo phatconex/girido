@@ -1,0 +1,48 @@
+<!-- @dsCard group="Việc cần làm" height=420 -->
+<style>body{margin:0}.ds-pad{padding:24px;background:var(--bg-deep);min-height:100%;box-sizing:border-box}.paper{width:100%;max-width:620px}</style>
+<div class="gg ds-pad">
+  <div class="mk-frame paper"><div class="mk-paper">
+    <section class="mk-sec">
+      <p class="mk-group">Việc lẻ <span>· không thuộc project</span></p>
+      <div class="mk-todo">
+        <div class="mk-item">
+          <input type="checkbox" class="gg-check" id="t1" aria-label="Xong: Lên plan idea tất cả project">
+          <button class="mk-item__btn" id="e1" type="button">Lên plan idea tất cả project</button>
+          <div class="mk-item__acts">
+            <span class="gg-chip">1/2</span>
+            <button class="mk-focus mk-subadd" id="s1" type="button" aria-label="Thêm mục con"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v9a3 3 0 003 3h5M14 12.5l3.5 3.5-3.5 3.5"/></svg></button>
+            <span class="mk-pomos"><i aria-hidden="true"></i>2</span>
+            <button class="mk-focus" id="f1" type="button" aria-label="Bắt đầu pomodoro"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+          </div>
+        </div>
+        <div class="mk-subs">
+          <div class="mk-sub"><input type="checkbox" class="gg-check" id="u1" checked aria-label="Xong: Liệt kê project"><button class="mk-sub__btn" id="ub1" type="button">Liệt kê project</button></div>
+          <div class="mk-sub"><input type="checkbox" class="gg-check" id="u2" aria-label="Xong: Chọn 3 ý chính"><button class="mk-sub__btn" id="ub2" type="button">Chọn 3 ý chính</button></div>
+          <div class="mk-sub mk-sub--new"><input class="gg-input" id="un" type="text" placeholder="Mục con mới, Enter để thêm" aria-label="Mục con mới"><button class="gg-btn gg-btn--ghost mk-mini" id="ua" type="button">Thêm</button></div>
+        </div>
+      </div>
+      <div class="mk-todo">
+        <div class="mk-item is-focus">
+          <input type="checkbox" class="gg-check" id="t2" aria-label="Xong: Track tài khoản con thêm lịch sử dạy">
+          <button class="mk-item__btn" id="e2" type="button">Track tài khoản con thêm lịch sử dạy</button>
+          <div class="mk-item__acts">
+            <button class="mk-focus mk-subadd" id="s2" type="button" aria-label="Thêm mục con"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v9a3 3 0 003 3h5M14 12.5l3.5 3.5-3.5 3.5"/></svg></button>
+            <span class="gg-chip gg-chip--sun">Đang làm</span>
+          </div>
+        </div>
+      </div>
+      <div class="mk-todo">
+        <div class="mk-item">
+          <input type="checkbox" class="gg-check" id="t3" checked aria-label="Xong: Chốt logo">
+          <button class="mk-item__btn" id="e3" type="button">Chốt logo</button>
+          <div class="mk-item__acts"><button class="mk-focus mk-subadd" id="s3" type="button" aria-label="Thêm mục con"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v9a3 3 0 003 3h5M14 12.5l3.5 3.5-3.5 3.5"/></svg></button></div>
+        </div>
+      </div>
+    </section>
+  </div></div>
+</div>
+<script>
+document.querySelectorAll('.mk-item > .gg-check').forEach(function (c) {
+  c.addEventListener('change', function () { if (c.checked) Giri.burst(c, 'drops'); });
+});
+</script>

@@ -1,19 +1,34 @@
-<!-- @dsCard group="Lọ cảm xúc" height=620 -->
+<!-- @dsCard group="Lọ cảm xúc" height=660 -->
 <style>body{margin:0}</style>
 <div class="gg gg-stage gg-stage--col">
-  <div class="gg-plantbox" id="jar"></div>
+  <div class="mk-jar" id="jar"></div>
+  <p class="gg-muted mk-jar__hint">Cầm lọ kéo qua lại để lắc, các viên sẽ kêu leng keng.</p>
   <div class="gg-card">
     <div class="gg-card__row"><p class="gg-label">Hôm nay bạn thấy thế nào?</p><span class="gg-chip" id="count"></span></div>
     <div class="gg-moods" id="moods"></div>
   </div>
 </div>
 <script>
-var month = [4, 5, 3, 4, 2, 4, 5, 5, 3, 1, 4, 4, 3], picked = false, html = '';
+var month = [4, 5, 3, 4, 2, 4, 5, 5, 3, 1, 4, 4, 3], picked = false, html = '', audio = null;
+/* tiếng leng keng: một tiếng thủy tinh rất ngắn, cao độ đổi nhẹ mỗi lần, to nhỏ theo độ mạnh của cú va */
+function clink(strength) {
+  if (!audio || audio.state !== 'running') return;
+  var t = audio.currentTime, base = 2100 + Math.random() * 1500;
+  [[1, 0.16, 1], [2.42, 0.08, 0.45]].forEach(function (p) {
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = base * p[0];
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.02, 0.25 * strength) * p[2], t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + p[1]);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + p[1] + 0.05);
+  });
+}
+function grab() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; } }
 Giri.feelings.forEach(function (n, i) {
   html += '<button class="gg-mood" id="mood-' + (i + 1) + '" aria-pressed="false">' + Giri.orb(i + 1, 44) + n + '</button>';
 });
 document.getElementById('moods').innerHTML = html;
-var jar = Giri.jarLive(document.getElementById('jar'), month, 220);
+var jar = Giri.jarLive(document.getElementById('jar'), month, 220, { onClink: clink, onGrab: grab });
 function count() { document.getElementById('count').textContent = 'Tháng 11 · ' + jar.count() + ' viên'; }
 document.querySelectorAll('.gg-mood').forEach(function (b, i) {
   b.addEventListener('click', function () {

@@ -1,0 +1,25 @@
+{
+  "name": "Girido",
+  "short_name": "Girido",
+  "description": "Việc mỗi ngày, mỗi ngày một cái cây. Xong hết việc thì trồng cây vào khu vườn của bạn.",
+  "lang": "vi",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#d9eefb",
+  "theme_color": "#d9eefb",
+  "categories": ["productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Hôm nay", "url": "/#hom-nay" },
+    { "name": "Ghi chú", "url": "/#ghi-chu" },
+    { "name": "Project", "url": "/#project" }
+  ]
+}

@@ -1,0 +1,37 @@
+<!-- @dsCard group="Hẹn giờ" height=440 -->
+<style>body{margin:0}.demo .mk-dock{position:static;width:340px}</style>
+<div class="gg gg-stage demo" style="align-items:flex-start">
+  <div class="mk-dock">
+    <div class="mk-remind mk-remind--water" role="alert">
+      <span class="mk-remind__icon"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.2 3.8 6 7 6 10.2a6 6 0 01-12 0c0-3.2 2.8-6.4 6-10.2z"/></svg></span>
+      <p class="mk-remind__text"><b>Đến giờ uống nước</b>Uống một ly nước rồi làm tiếp nhé.</p>
+      <button class="gg-btn gg-btn--ghost mk-mini" id="r1" type="button">Đã uống</button>
+    </div>
+    <div class="mk-remind mk-remind--stand" role="alert">
+      <span class="mk-remind__icon"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M7 9.5l5-1.5 5 1.5M12 14l-3.5 6.5M12 14l3.5 6.5"/></svg></span>
+      <p class="mk-remind__text"><b>Đứng dậy vươn vai nào</b>Rời ghế, đi lại vài bước cho đỡ mỏi.</p>
+      <button class="gg-btn gg-btn--ghost mk-mini" id="r2" type="button">Đã đứng dậy</button>
+    </div>
+    <section class="mk-pomo mk-pomo--focus" aria-label="Pomodoro">
+      <div class="mk-pomo__top"><span class="mk-pomo__phase">Tập trung</span><button class="mk-pomo__x" id="px" type="button" aria-label="Dừng pomodoro"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="mk-pomo__task">Lên plan idea tất cả project</p>
+      <div class="mk-pomo__row"><button class="mk-pomo__time" id="ptime" type="button">18:42</button><button class="gg-btn gg-btn--ghost mk-mini" id="pp" type="button">Tạm dừng</button></div>
+      <div class="mk-pomo__bar" aria-hidden="true"><span style="width:25%"></span></div>
+      <div class="mk-pomo__len" role="group" aria-label="Thời lượng tập trung cho việc này">
+        <button class="mk-pomo__preset" id="l15" type="button" aria-pressed="false">15</button>
+        <button class="mk-pomo__preset" id="l25" type="button" aria-pressed="true">25</button>
+        <button class="mk-pomo__preset" id="l45" type="button" aria-pressed="false">45</button>
+        <button class="mk-pomo__preset" id="l60" type="button" aria-pressed="false">60</button>
+        <label class="mk-pomo__custom"><input id="plen" type="number" value="25" min="1" max="180" aria-label="Số phút tập trung cho việc này">phút</label>
+      </div>
+    </section>
+  </div>
+  <div class="mk-dock">
+    <section class="mk-pomo mk-pomo--break" aria-label="Pomodoro, pha nghỉ">
+      <div class="mk-pomo__top"><span class="mk-pomo__phase">Nghỉ ngơi</span><button class="mk-pomo__x" id="px2" type="button" aria-label="Dừng pomodoro"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="mk-pomo__task">Lên plan idea tất cả project</p>
+      <div class="mk-pomo__row"><button class="mk-pomo__time" id="ptime2" type="button">04:47</button><button class="gg-btn gg-btn--ghost mk-mini" id="pp2" type="button">Tạm dừng</button><button class="gg-btn gg-btn--ghost mk-mini" id="ps2" type="button">Bỏ qua</button></div>
+      <div class="mk-pomo__bar" aria-hidden="true"><span style="width:6%"></span></div>
+    </section>
+  </div>
+</div>

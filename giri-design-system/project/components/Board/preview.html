@@ -1,0 +1,31 @@
+<!-- @dsCard group="Điều hướng" height=380 -->
+<style>body{margin:0}.ds-pad{padding:24px;background:var(--bg-deep);min-height:100%;box-sizing:border-box}.demo{width:100%;max-width:760px}.demo .mk-tabs{position:static}</style>
+<div class="gg ds-pad">
+  <div class="demo">
+    <nav class="mk-tabs" aria-label="Điều hướng chính">
+      <button class="mk-tab" type="button" aria-current="page"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Hôm nay</button>
+      <button class="mk-tab" type="button"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M7.5 12c4 0 4-6.5 8-6.5M7.5 12c4 0 4 6.5 8 6.5"/></svg>Project</button>
+      <button class="mk-tab" type="button"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l4 4V20a.5.5 0 01-.5.5h-12A.5.5 0 016 20zM14.5 3.5V8H19M9 12.5h7M9 16h5"/></svg>Ghi chú</button>
+      <button class="mk-tab" type="button"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7"/><circle cx="12" cy="9" r="6"/></svg>Khu vườn</button>
+      <button class="mk-tab" type="button"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5q3.5 3 7 0M9 10h.01M15 10h.01"/></svg>Cảm xúc</button>
+      <button class="mk-tab" type="button"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Cài đặt</button>
+    </nav>
+    <div class="mk-frame"><div class="mk-paper">
+      <section class="mk-sec">
+        <p class="mk-h1">Thứ Ba, 17/11</p>
+        <p class="gg-muted">Còn 2 / 3 việc hôm nay</p>
+      </section>
+      <section class="mk-sec mk-sec--late">
+        <div class="mk-row"><p class="mk-group mk-grow">Việc trễ <span>· 1</span></p><button class="gg-btn gg-btn--ghost mk-mini" type="button">Mang tất cả sang hôm nay</button></div>
+      </section>
+      <section class="mk-sec">
+        <p class="mk-group">EDNIX <span>· việc chung</span></p>
+        <p class="mk-empty">Thêm việc đầu tiên của hôm nay ở ô phía trên. Xong hết việc là trồng được một cây.</p>
+      </section>
+    </div></div>
+  </div>
+</div>
+<script>
+var tabs = document.querySelectorAll('.mk-tab');
+tabs.forEach(function (t) { t.addEventListener('click', function () { tabs.forEach(function (o) { if (o === t) o.setAttribute('aria-current', 'page'); else o.removeAttribute('aria-current'); }); }); });
+</script>

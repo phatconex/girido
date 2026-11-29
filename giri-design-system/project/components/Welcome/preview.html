@@ -1,0 +1,17 @@
+<!-- @dsCard group="Hộp thoại" height=560 -->
+<style>body{margin:0}.demo .mk-welcome{position:static;background:none;padding:0}.demo .ga-dialog__box{max-height:none;width:460px}</style>
+<div class="gg gg-stage gg-stage--deep demo">
+  <div class="ga-dialog mk-welcome">
+    <div class="gg-card ga-dialog__box mk-welcome__box" role="group" aria-label="Chào mừng tới Girido">
+      <div class="mk-row"><p class="mk-welcome__count mk-grow">Bước 2 / 4</p><button class="gg-btn gg-btn--ghost gg-btn--icon" type="button" aria-label="Bỏ qua hướng dẫn"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="mk-welcome__art"><div class="mk-welcome__row" id="art"></div></div>
+      <p class="gg-title mk-welcome__title">Xong việc là cây lớn</p>
+      <p class="mk-welcome__body">Mỗi ngày có một cái cây. Tick xong việc nào là cây được tưới và lớn thêm một chút, từ hạt giống cho tới khi ra trái.</p>
+      <div class="mk-welcome__dots" aria-hidden="true"><span></span><span class="is-on"></span><span></span><span></span></div>
+      <div class="ga-dialog__actions"><button class="gg-btn gg-btn--ghost" type="button">Quay lại</button><button class="gg-btn gg-btn--leaf" type="button">Tiếp</button></div>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('art').innerHTML = Giri.plant(1, 'tron', 70) + Giri.plant(3, 'tron', 90) + Giri.plant(5, 'tron', 110);
+</script>

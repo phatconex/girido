@@ -482,3 +482,9 @@ button.mk-pomo__time { padding: 0; border: 0; background: none; color: inherit; 
 .mk-checkline span { font: 600 13px/18px var(--font-body); color: var(--ink-soft); }
 .mk-checkline b { display: block; font: 800 15px/20px var(--font-body); color: var(--ink); }
 .gg-input:disabled { opacity: 0.5; }
+
+/* ---- chạy như một app đã cài: chừa chỗ cho phần an toàn của máy ---- */
+@media (display-mode: standalone), (display-mode: window-controls-overlay) {
+  .mk-app { padding-top: max(var(--space-6), env(safe-area-inset-top, 0px)); }
+  .gd-auth { padding-top: max(var(--space-6), env(safe-area-inset-top, 0px)); }
+}

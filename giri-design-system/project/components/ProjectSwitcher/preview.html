@@ -1,0 +1,26 @@
+<!-- @dsCard group="Điều hướng" height=250 -->
+<style>body{margin:0}.ds-pad{padding:24px;background:var(--bg-deep);min-height:100%;box-sizing:border-box}.paper{width:100%;max-width:760px}</style>
+<div class="gg ds-pad">
+  <div class="mk-frame paper"><div class="mk-paper">
+    <section class="mk-sec">
+      <div class="mk-head">
+        <p class="mk-h1 mk-grow">Project</p>
+        <div class="mk-tools">
+          <button class="mk-tool" id="rn" type="button"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Đổi tên</button>
+          <button class="mk-tool mk-tool--danger" id="dl" type="button"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 11v5M13.5 11v5"/></svg>Xóa</button>
+        </div>
+      </div>
+      <div class="mk-ptabs" role="group" aria-label="Chọn project">
+        <button class="mk-ptab is-on" id="p1" type="button" aria-pressed="true"><span class="mk-ptab__name">EDNIX</span><span class="mk-ptab__pct">25%</span></button>
+        <button class="mk-ptab" id="p2" type="button" aria-pressed="false"><span class="mk-ptab__name">TeacheraOS</span><span class="mk-ptab__pct">60%</span></button>
+        <button class="mk-ptab" id="p3" type="button" aria-pressed="false"><span class="mk-ptab__name">Marketing</span><span class="mk-ptab__pct">0%</span></button>
+        <button class="mk-ptab mk-ptab--new" id="pn" type="button"><svg class="mk-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Project mới</button>
+      </div>
+      <p class="gg-muted">Project nhỏ thì thêm việc thẳng vào "Việc chung"; project lớn thì chia thành các công việc.</p>
+    </section>
+  </div></div>
+</div>
+<script>
+var tabs = document.querySelectorAll('.mk-ptab:not(.mk-ptab--new)');
+tabs.forEach(function (t) { t.addEventListener('click', function () { tabs.forEach(function (o) { o.classList.toggle('is-on', o === t); o.setAttribute('aria-pressed', o === t); }); }); });
+</script>

@@ -4,6 +4,7 @@ import GG from '../lib/logic';
 import { useApp } from '../app-context';
 import { useDialogs } from '../dialogs';
 import { WELCOME_EVENT } from '../Welcome';
+import { install, useInstall, isIos, isMac } from '../install';
 import { prefs, usePrefs, LIMITS, type Prefs } from '../timers/prefs';
 import { chime, unlock, askNotify, stopSound, STYLES, FILES, type Chime } from '../timers/sound';
 import { Picker, type Option } from '../WorkPicker';
@@ -54,6 +55,8 @@ export default function Settings() {
   const [error, setError] = useState('');
   const file = useRef<HTMLInputElement>(null);
   const cloud = store.kind === 'supabase';
+  const installState = useInstall();
+  const installApp = () => { void install().then((ok) => { if (ok) dialogs.toast('Đã cài Girido. Mở nó từ màn hình chính hoặc thanh ứng dụng nhé.'); }); };
   useEffect(() => stopSound, []);   // rời màn Cài đặt thì tắt tiếng đang nghe thử
   const p = usePrefs();
   const remind = (patch: Partial<Prefs>, on: boolean) => { if (on) { unlock(); askNotify(); } prefs.set(patch); };
@@ -112,6 +115,20 @@ export default function Settings() {
           </div>
         </section>
       )}
+
+      <section className="mk-sec">
+        <p className="mk-group">Cài như một app</p>
+        <div className="mk-set">
+          <p className="mk-set__text"><b>Girido trên máy của bạn</b>{
+            installState === 'installed' ? 'Bạn đang dùng bản đã cài. Girido có cửa sổ và biểu tượng riêng.'
+              : installState === 'ready' ? 'Mở trong cửa sổ riêng, có biểu tượng ở thanh ứng dụng, không cần mở trình duyệt.'
+              : installState === 'manual' ? (isIos() ? 'Trên iPhone, iPad: bấm nút Chia sẻ của Safari rồi chọn "Thêm vào Màn hình chính".' : isMac() ? 'Trên Safari của Mac: vào menu Tệp (File) rồi chọn "Thêm vào Dock".' : 'Mở menu của trình duyệt rồi chọn mục cài đặt hoặc thêm vào màn hình chính.')
+              : 'Trình duyệt này chưa mời cài. Trên Chrome hoặc Edge, tìm biểu tượng cài đặt ở cuối thanh địa chỉ, hoặc vào menu ⋮ rồi chọn "Cài đặt Girido".'
+          }</p>
+          {installState === 'ready' && <button className="gg-btn mk-mini" id="install-app" type="button" onClick={installApp}>Cài Girido</button>}
+          {installState === 'installed' && <span className="gg-chip gg-chip--leaf">Đã cài</span>}
+        </div>
+      </section>
 
       <section className="mk-sec">
         <p className="mk-group">Hướng dẫn</p>
