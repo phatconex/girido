@@ -13,6 +13,7 @@ import Shell from './Shell';
 import Auth, { NewPassword } from './screens/Auth';
 import type { Account } from './app-context';
 import { explainShare } from './sharing';
+import ErrorBoundary from './ErrorBoundary';
 
 const SCENE = scene();
 const IDLE_MS = 45000;
@@ -105,7 +106,7 @@ export default function App() {
   return (
     <>
       <Scene />
-      {supabase ? <CloudApp /> : <LocalApp />}
+      <ErrorBoundary>{supabase ? <CloudApp /> : <LocalApp />}</ErrorBoundary>
     </>
   );
 }

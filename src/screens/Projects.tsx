@@ -1,6 +1,7 @@
 // Màn hình Project: mindmap. Gốc bên trái là project, giữa là các công việc, lá bên phải là từng việc;
 // đường nối chuyển xanh khi việc đã xong.
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import type { Store } from '../data/store';
 import GG from '../lib/logic';
 import type { Project, Todo, Work } from '../lib/logic';
 import { useApp, type Share } from '../app-context';
@@ -12,8 +13,9 @@ const ROW = 50, X = [0, 262, 572];
 /** Chiều cao tối thiểu của một nhánh: đủ chỗ cho nút công việc có tên dài hai dòng, để hai nhánh ít việc không đè lên nhau. */
 const BRANCH_MIN = 96;
 /** Hộp thành viên của một project: chủ project thêm người bằng email và gỡ người; thành viên chỉ xem. */
-function MembersBody({ project, me, share, onChanged }: { project: Project; me: string; share: Share; onChanged: (text: string) => void }) {
-  const { state } = useApp();
+// Hộp thoại được vẽ bên ngoài khung app (xem DialogProvider), nên ở đây không gọi useApp() được: đọc thẳng từ kho.
+export function MembersBody({ project, me, share, store, onChanged }: { project: Project; me: string; share: Share; store: Store; onChanged: (text: string) => void }) {
+  const { state } = useSyncExternalStore(store.subscribe, store.get);
   const live = state.projects.find((x) => x.id === project.id) || project;          // danh sách cập nhật ngay sau khi thêm, gỡ
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -103,7 +105,7 @@ export default function Projects() {
   };
   // work có giá trị: thêm vào công việc đó; không có: thêm thẳng vào project (việc chung)
   const people = peopleOf(st, p), theirs = !!p.ownerId;             // theirs: project của người khác chia sẻ cho mình
-  const openMembers = () => { if (account) dialogs.sheet('Thành viên của "' + p.name + '"', <MembersBody project={p} me={st.me || account.email.toLowerCase()} share={account.share} onChanged={(text) => dialogs.toast(text)} />); };
+  const openMembers = () => { if (account) dialogs.sheet('Thành viên của "' + p.name + '"', <MembersBody project={p} me={st.me || account.email.toLowerCase()} share={account.share} store={store} onChanged={(text) => dialogs.toast(text)} />); };
   const leave = () => {
     if (!account || !p.ownerId) return;
     const ownerId = p.ownerId;
