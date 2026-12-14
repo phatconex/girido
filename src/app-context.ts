@@ -2,7 +2,15 @@ import { createContext, useContext } from 'react';
 import type { State, Todo } from './lib/logic';
 import type { Store, Status } from './data/store';
 
-export interface Account { email: string; signOut(): Promise<void> }
+/** Làm chung project. Mỗi hàm trả về chuỗi rỗng khi xong, hoặc một câu báo lỗi để hiện cho người dùng. */
+export interface Share {
+  addMember(projectId: string, email: string): Promise<string>;
+  /** Chủ project gỡ một thành viên. */
+  removeMember(projectId: string, memberId: string): Promise<string>;
+  /** Thành viên tự rời một project của người khác. */
+  leave(ownerId: string, projectId: string): Promise<string>;
+}
+export interface Account { email: string; signOut(): Promise<void>; share: Share }
 
 export interface AppCtx {
   state: State;

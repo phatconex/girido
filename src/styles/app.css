@@ -488,3 +488,18 @@ button.mk-pomo__time { padding: 0; border: 0; background: none; color: inherit; 
   .mk-app { padding-top: max(var(--space-6), env(safe-area-inset-top, 0px)); }
   .gd-auth { padding-top: max(var(--space-6), env(safe-area-inset-top, 0px)); }
 }
+
+/* ---- làm chung project: thành viên, người được giao việc ---- */
+.mk-who { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--sand-300); color: var(--sand-text); font: 800 12px/1 var(--font-body); }
+.mk-who--me { background: var(--water-500); color: var(--on-water); }
+.mk-who--owner { background: var(--sun-400); color: var(--on-sun); }
+.mk-people { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.mk-person { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: 4px var(--space-2); border-radius: var(--radius-sm); }
+.mk-person:hover { background: var(--surface-soft); }
+.mk-person__mail { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 700 15px/20px var(--font-body); color: var(--ink); }
+.mk-sharednote { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--water-100); color: var(--water-text); font: 700 14px/20px var(--font-body); }
+.mk-sharednote .mk-icon { width: 20px; height: 20px; flex: none; }
+.mk-ptab > .mk-icon { width: 16px; height: 16px; opacity: 0.8; }
+.mk-pick--wide { flex: none; width: 100%; }
+.mk-field .mk-pick { margin-top: 6px; }
+.mk-tools { flex-wrap: wrap; justify-content: flex-end; }

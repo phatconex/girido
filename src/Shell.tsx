@@ -15,6 +15,7 @@ import Settings from './screens/Settings';
 import Notes from './screens/Notes';
 import Welcome, { welcomed, markWelcomed, WELCOME_EVENT } from './Welcome';
 import Timers from './timers/Timers';
+import { peopleOf, projectOf, isShared } from './sharing';
 import { greeting, periodAt, focusLine, pomoDoneLine, pokeLine, missedLine } from './lib/daytime';
 import { usePomodoro } from './timers/pomodoro';
 
@@ -206,11 +207,13 @@ export default function Shell({ store, account }: { store: Store; account: Accou
     const onFocus = () => { syncDay(); };
     const onLeave = () => { void store.flush(); };
     const id = setInterval(syncDay, 30000);
+    // có project làm chung thì nửa phút tải lại một lần, để thấy việc người khác vừa thêm hay tick (chỉ khi tab đang hiện và không có gì chờ lưu)
+    const pull = setInterval(() => { if (document.visibilityState === 'visible' && store.state().projects.some(isShared)) void store.refresh(); }, 30000);
     window.addEventListener('focus', onFocus);
     window.addEventListener('pagehide', onLeave);
     document.addEventListener('visibilitychange', onVisible);
     return () => {
-      clearInterval(id);
+      clearInterval(id); clearInterval(pull);
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('pagehide', onLeave);
       document.removeEventListener('visibilitychange', onVisible);
@@ -231,10 +234,11 @@ export default function Shell({ store, account }: { store: Store; account: Accou
       if (was && !planted()) dialogs.toast('Hôm nay còn việc chưa xong nên cây quay về chờ. Xong hết rồi trồng lại nhé.');
     };
     const editTodo = (t: Todo) => {
-      void dialogs.askTodo({ title: 'Sửa việc', text: t.text, date: t.date, danger: 'Xóa việc', noDate: !!(t.workId || t.projectId), today: todayRef.current }).then((r) => {
+      const now = store.state(), people = peopleOf(now, projectOf(now, t));
+      void dialogs.askTodo({ title: 'Sửa việc', text: t.text, date: t.date, danger: 'Xóa việc', noDate: !!(t.workId || t.projectId), today: todayRef.current, people, assignee: t.assignee, me: now.me }).then((r) => {
         if (!r) return;
         if ('danger' in r) { apply((s) => GG.deleteTodo(s, t.id)); dialogs.toast('Đã xóa việc'); return; }
-        apply((s) => GG.updateTodo(s, t.id, { text: r.text, date: r.date }));
+        apply((s) => GG.updateTodo(s, t.id, { text: r.text, date: r.date, ...('assignee' in r ? { assignee: r.assignee } : {}) }));
       });
     };
     const tick = (t: Todo, el?: Element | null) => {

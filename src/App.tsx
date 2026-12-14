@@ -12,6 +12,7 @@ import { DialogProvider } from './dialogs';
 import Shell from './Shell';
 import Auth, { NewPassword } from './screens/Auth';
 import type { Account } from './app-context';
+import { explainShare } from './sharing';
 
 const SCENE = scene();
 const IDLE_MS = 45000;
@@ -72,8 +73,27 @@ function CloudApp() {
     return () => data.subscription.unsubscribe();
   }, [db]);
   const userId = session?.user.id, email = session?.user.email || '';
-  const store = useMemo(() => (userId ? createStore(createSupabaseRepo(db, userId)) : null), [db, userId]);
-  const account = useMemo<Account>(() => ({ email, signOut: async () => { await db.auth.signOut(); } }), [db, email]);
+  const store = useMemo(() => (userId ? createStore(createSupabaseRepo(db, userId, email)) : null), [db, userId, email]);
+  const account = useMemo<Account>(() => {
+    // sau mỗi thay đổi về thành viên: lưu nốt thứ đang chờ rồi tải lại, để danh sách và các project hiện đúng
+    const after = async (error: { message: string } | null) => {
+      if (error) return explainShare(error.message);
+      await store?.flush(); await store?.refresh();
+      return '';
+    };
+    const guard = async (run: () => PromiseLike<{ error: { message: string } | null }>) => {
+      try { return await after((await run()).error); } catch (e) { return explainShare(e instanceof Error ? e.message : String(e)); }
+    };
+    return {
+      email,
+      signOut: async () => { await db.auth.signOut(); },
+      share: {
+        addMember: (projectId, memberEmail) => guard(() => db.rpc('add_project_member', { pid: projectId, member_email: memberEmail })),
+        removeMember: (projectId, memberId) => guard(() => db.from('project_members').delete().eq('owner_id', userId || '').eq('project_id', projectId).eq('member_id', memberId)),
+        leave: (ownerId, projectId) => guard(() => db.from('project_members').delete().eq('owner_id', ownerId).eq('project_id', projectId).eq('member_id', userId || '')),
+      },
+    };
+  }, [db, email, userId, store]);
 
   if (session === undefined) return <main className="gd-auth gg"><p className="gg-bubble">Giri đang mở cổng rừng…</p></main>;
   if (!store) return <Auth db={db} />;

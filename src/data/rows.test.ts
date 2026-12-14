@@ -28,7 +28,7 @@ test('tick một việc chỉ ghi lại đúng việc đó', () => {
   expect(c.todos.upsert.map((r) => r.id)).toEqual(['b']);
   expect(c.todos.upsert[0]).toMatchObject({ done: true, done_at: '2026-11-14T02:00:00.000Z', work_id: 'w1' });
   expect(c.todos.remove).toEqual([]);
-  expect(isEmpty({ ...c, todos: { upsert: [], remove: [] } })).toBe(true);
+  expect(isEmpty({ ...c, todos: { upsert: [], remove: [], removed: [] } })).toBe(true);
 });
 
 test('xóa một việc không làm ghi lại các việc đứng sau', () => {

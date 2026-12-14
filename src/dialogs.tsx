@@ -1,11 +1,16 @@
 // Hộp thoại và thông báo nhỏ. Mỗi lúc chỉ có một hộp thoại.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { IconBtn, onEnter } from './ui';
+import { Picker, type Option } from './WorkPicker';
+import { shortName } from './sharing';
 
 export interface ConfirmOpts { title: string; body?: string; yes?: string; no?: string; danger?: boolean }
 export interface AskOpts { title: string; value?: string; placeholder?: string; yes?: string; danger?: string; max?: number }
 /** `noDate`: cho phép để việc chưa hẹn ngày (kết quả trả về date rỗng). `today` là ngày điền sẵn khi người dùng bỏ dấu "chưa hẹn". */
-export interface AskTodoOpts { title: string; text?: string; date: string; yes?: string; danger?: string; noDate?: boolean; today?: string }
+export interface AskTodoOpts { title: string; text?: string; date: string; yes?: string; danger?: string; noDate?: boolean; today?: string;
+  /** Project chung: email của những người có thể được giao việc, và người đang được giao. Không đưa thì không hiện ô giao việc. */
+  people?: string[]; assignee?: string; me?: string }
+export interface TodoAnswer { text: string; date: string; assignee?: string }
 export type Danger = { danger: true };
 
 export interface Dialogs {
@@ -14,7 +19,7 @@ export interface Dialogs {
   confirm(o: ConfirmOpts): Promise<boolean>;
   /** Trả về chuỗi đã nhập, {danger: true} khi bấm nút nguy hiểm, hoặc null khi đóng. */
   ask(o: AskOpts): Promise<string | Danger | null>;
-  askTodo(o: AskTodoOpts): Promise<{ text: string; date: string } | Danger | null>;
+  askTodo(o: AskTodoOpts): Promise<TodoAnswer | Danger | null>;
   toast(text: string): void;
 }
 
@@ -66,12 +71,15 @@ function AskBody({ o, done }: { o: AskOpts; done: (v: string | Danger) => void }
   );
 }
 
-function AskTodoBody({ o, done }: { o: AskTodoOpts; done: (v: { text: string; date: string } | Danger) => void }) {
+function AskTodoBody({ o, done }: { o: AskTodoOpts; done: (v: TodoAnswer | Danger) => void }) {
+  const people = o.people || [];
+  const [who, setWho] = useState(o.assignee && people.includes(o.assignee) ? o.assignee : '');
+  const whoOptions = useMemo<Option[]>(() => [{ id: '', name: 'Cả nhóm', project: '' }, ...people.map((e) => ({ id: e, name: shortName(e) + (e === o.me ? ' (bạn)' : ''), project: '' }))], [people, o.me]);
   const [text, setText] = useState(o.text || '');
   const [date, setDate] = useState(o.date || o.today || '');
   const [open, setOpen] = useState(!!o.noDate && !o.date);            // true: việc này chưa hẹn ngày
   const input = useRef<HTMLInputElement>(null);
-  const save = () => { if (!text.trim()) { input.current?.focus(); return; } done({ text, date: open ? '' : date || o.date || o.today || '' }); };
+  const save = () => { if (!text.trim()) { input.current?.focus(); return; } done({ text, date: open ? '' : date || o.date || o.today || '', ...(people.length ? { assignee: who } : {}) }); };
   return (
     <div className="ga-stack ga-stack--tight">
       <label className="mk-field">Nội dung
@@ -85,6 +93,11 @@ function AskTodoBody({ o, done }: { o: AskTodoOpts; done: (v: { text: string; da
           <input type="checkbox" className="gg-check" id="todo-nodate" checked={open} onChange={(e) => setOpen(e.target.checked)} />
           <span><b>Chưa hẹn ngày</b>Việc nằm trong project, khi nào làm thì đặt ngày sau.</span>
         </label>
+      )}
+      {people.length > 0 && (
+        <div className="mk-field">Giao cho
+          <Picker id="todo-assignee" cls="mk-pick--wide" options={whoOptions} value={who} onChange={setWho} label="Giao cho" what="người" />
+        </div>
       )}
       <div className="ga-dialog__actions">
         {o.danger && <button className="gg-btn gg-btn--clay" id="todo-danger" type="button" onClick={() => done({ danger: true })}>{o.danger}</button>}

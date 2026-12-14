@@ -1,14 +1,17 @@
 export interface Work { id: string; name: string; order: number }
-export interface Project { id: string; name: string; createdAt: string; works: Work[] }
+export interface Member { id: string; email: string }
+/** `ownerId` chỉ có ở project của người khác chia sẻ cho mình (kèm `ownerEmail`). `members`: những người được chủ project thêm vào. */
+export interface Project { id: string; name: string; createdAt: string; works: Work[]; ownerId?: string; ownerEmail?: string; members?: Member[] }
 export interface Sub { id: string; text: string; done: boolean }
 /** `workId` rỗng: việc không nằm trong công việc nào. Khi đó có `projectId` là việc nằm thẳng trong project, không có là việc lẻ.
     `date` rỗng: việc trong project chưa hẹn ngày (việc lẻ thì luôn có ngày). `pomos`: số pomodoro đã xong. `subs`: các mục con. */
-export interface Todo { id: string; workId: string; projectId?: string; text: string; date: string; done: boolean; doneAt: string | null; pomos?: number; subs?: Sub[] }
+export interface Todo { id: string; workId: string; projectId?: string; text: string; date: string; done: boolean; doneAt: string | null; pomos?: number; subs?: Sub[]; assignee?: string }
 export interface Note { id: string; text: string; createdAt: string; updatedAt: string; pinned?: boolean }
 /** `slot`: ô trên khu đất của tháng mà cây ngày này đứng (0 đến SLOTS - 1); không có thì app tự xếp. */
 export interface Day { kind?: string; planted?: boolean; mood?: number; slot?: number }
 export interface PlotCell { day: number; kind: string }
-export interface State { projects: Project[]; todos: Todo[]; days: Record<string, Day>; notes: Note[] }
+/** `me`: email của người đang đăng nhập, để biết việc nào được giao cho mình. Chế độ lưu trên máy thì không có. */
+export interface State { projects: Project[]; todos: Todo[]; days: Record<string, Day>; notes: Note[]; me?: string }
 export interface Progress { total: number; done: number; pct: number }
 export type PlantReason = 'ok' | 'no-todos' | 'remaining' | 'planted' | 'past' | 'future';
 export interface ImportSummary { projects: number; works: number; todos: number; trees: number }
@@ -27,6 +30,7 @@ declare const GG: {
   isMonthKey(s: unknown): s is string;
   daysInMonth(mk: string): number;
   shiftMonth(mk: string, n: number): string;
+  isMine(st: State, t: Todo): boolean;
   todosOn(st: State, date: string): Todo[];
   dayProgress(st: State, date: string): Progress;
   stageFor(pct: number, total: number): number;
@@ -51,7 +55,7 @@ declare const GG: {
   addWork(st: State, projectId: string, name: string): State;
   renameWork(st: State, id: string, name: string): State;
   deleteWork(st: State, id: string): State;
-  addTodo(st: State, t: { workId: string; projectId?: string; text: string; date: string }): State;
+  addTodo(st: State, t: { workId: string; projectId?: string; text: string; date: string; assignee?: string }): State;
   addSub(st: State, todoId: string, text: string, nowIso: string): State;
   toggleSub(st: State, todoId: string, subId: string, nowIso: string): State;
   renameSub(st: State, todoId: string, subId: string, text: string): State;
@@ -62,7 +66,7 @@ declare const GG: {
   pinNote(st: State, id: string): State;
   deleteNote(st: State, id: string): State;
   sortNotes(st: State): Note[];
-  updateTodo(st: State, id: string, patch: { text?: string; date?: string; workId?: string }): State;
+  updateTodo(st: State, id: string, patch: { text?: string; date?: string; workId?: string; assignee?: string }): State;
   toggleTodo(st: State, id: string, nowIso: string): State;
   deleteTodo(st: State, id: string): State;
   addPomo(st: State, id: string): State;

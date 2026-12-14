@@ -23,7 +23,10 @@ const GG = {};
   GG.shiftMonth = function (mk, n) { var p = mk.split('-'), d = new Date(+p[0], +p[1] - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
 
   /* ---- tiến độ của một ngày và cây ---- */
-  GG.todosOn = function (st, date) { return st.todos.filter(function (t) { return t.date === date; }); };
+  /* Làm chung project: một việc có thể được giao cho một người (assignee là email). st.me là email của người đang dùng.
+     Việc giao cho người khác vẫn hiện trong sơ đồ project, nhưng không tính vào ngày của mình và không làm mình bị trễ. */
+  GG.isMine = function (st, t) { return !t.assignee || !st.me || t.assignee === st.me; };
+  GG.todosOn = function (st, date) { return st.todos.filter(function (t) { return t.date === date && GG.isMine(st, t); }); };
   GG.dayProgress = function (st, date) {
     var list = GG.todosOn(st, date), done = list.filter(function (t) { return t.done; }).length;
     return { total: list.length, done: done, pct: list.length ? Math.floor(done * 100 / list.length) : 0 };
@@ -174,6 +177,7 @@ const GG = {};
     if (t.workId !== '' ? !GG.findWork(st, t.workId) : (t.projectId && !hasProject(st, t.projectId))) return st;
     todo = { id: GG.newId('t'), workId: t.workId, text: text, date: t.date, done: false, doneAt: null };
     if (t.workId === '' && t.projectId) todo.projectId = t.projectId;
+    if (clean(t.assignee) && (t.workId || t.projectId)) todo.assignee = clean(t.assignee).toLowerCase();
     return withState(st, { todos: st.todos.concat([todo]) });
   };
   function mapTodo(st, id, fn) {
@@ -190,7 +194,14 @@ const GG = {};
       p.date = patch.date;
     }
     if ('workId' in patch) { if (patch.workId !== '' && !GG.findWork(st, patch.workId)) return st; p.workId = patch.workId; }
-    return mapTodo(st, id, function (t) { return assign(t, p); });
+    var who = 'assignee' in patch ? clean(patch.assignee).toLowerCase() : null;
+    return mapTodo(st, id, function (t) {
+      var o = assign(t, p), k, same = true;
+      if (who !== null) { if (who && (o.workId || o.projectId)) o.assignee = who; else delete o.assignee; }
+      for (k in o) if (o[k] !== t[k]) same = false;
+      for (k in t) if (!(k in o)) same = false;
+      return same ? t : o;
+    });
   };
   /* Tick một việc là coi như xong cả các mục con của nó. Bỏ tick thì mục con giữ nguyên. */
   GG.toggleTodo = function (st, id, nowIso) {
@@ -259,7 +270,7 @@ const GG = {};
   GG.addPomo = function (st, id) { return mapTodo(st, id, function (t) { return assign(t, { pomos: (t.pomos || 0) + 1 }); }); };
   GG.deleteTodo = function (st, id) { var todos = st.todos.filter(function (t) { return t.id !== id; }); return todos.length === st.todos.length ? st : withState(st, { todos: todos }); };
   GG.overdue = function (st, today) {
-    return st.todos.filter(function (t) { return !t.done && t.date && t.date < today; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    return st.todos.filter(function (t) { return !t.done && t.date && t.date < today && GG.isMine(st, t); }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
   };
   GG.carryOver = function (st, ids, today) {
     return withState(st, { todos: st.todos.map(function (t) { return ids.indexOf(t.id) >= 0 ? assign(t, { date: today }) : t; }) });
@@ -320,6 +331,7 @@ const GG = {};
       if (t.pomos != null && !(typeof t.pomos === 'number' && t.pomos === Math.floor(t.pomos) && t.pomos >= 0)) return fail('Việc thứ ' + (i + 1) + ' có số pomodoro sai dạng.');
       out = { id: t.id, workId: t.workId, text: t.text.trim(), date: t.date, done: t.done, doneAt: t.doneAt == null ? null : t.doneAt };
       if (t.pomos) out.pomos = t.pomos;
+      if (typeof t.assignee === 'string' && t.assignee.trim() && (t.workId || t.projectId)) out.assignee = t.assignee.trim().toLowerCase();
       if (t.projectId != null && t.workId === '') {
         if (!projectIds[t.projectId]) return fail('Việc thứ ' + (i + 1) + ' trỏ tới project "' + t.projectId + '" không có trong file.');
         out.projectId = t.projectId;

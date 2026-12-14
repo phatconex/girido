@@ -104,3 +104,93 @@ begin
     );
   end loop;
 end $$;
+
+-- ============================================================================
+-- Làm chung project: chủ project thêm người khác (đã có tài khoản) bằng email. Thành viên đọc được project
+-- và thêm, sửa, xóa công việc, việc trong đó. Dữ liệu vẫn nằm dưới user_id của chủ project.
+-- ============================================================================
+create table if not exists public.project_members (
+  owner_id    uuid        not null references auth.users (id) on delete cascade,
+  project_id  text        not null,
+  member_id   uuid        not null references auth.users (id) on delete cascade,
+  email       text        not null,
+  owner_email text        not null,
+  added_at    timestamptz not null default now(),
+  primary key (owner_id, project_id, member_id),
+  foreign key (owner_id, project_id) references public.projects (user_id, id) on delete cascade
+);
+create index if not exists project_members_member_idx on public.project_members (member_id);
+alter table public.project_members enable row level security;
+
+-- Người được giao một việc trong project chung (email); null là việc của cả nhóm.
+alter table public.todos add column if not exists assignee text;
+
+-- Hai hàm dưới chạy với quyền của người tạo (security definer) để chính sách của bảng này hỏi được bảng kia mà không vòng lặp.
+-- Chúng nằm trong schema `private`, không lộ ra API; chỉ cơ sở dữ liệu tự gọi khi xét quyền.
+create schema if not exists private;
+grant usage on schema private to authenticated;
+create or replace function private.is_project_member(owner uuid, pid text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.project_members m
+    where m.owner_id = owner and m.project_id = pid and m.member_id = (select auth.uid())
+  );
+$$;
+
+-- Project mà một việc thuộc về: việc nằm thẳng trong project thì là project_id, việc trong công việc thì tra qua bảng works; việc lẻ thì null.
+create or replace function private.todo_project(owner uuid, wid text, pid text) returns text
+language sql stable security definer set search_path = '' as $$
+  select coalesce(pid, (select w.project_id from public.works w where w.user_id = owner and w.id = wid));
+$$;
+
+revoke all on function private.is_project_member(uuid, text) from public, anon;
+revoke all on function private.todo_project(uuid, text, text) from public, anon;
+grant execute on function private.is_project_member(uuid, text) to authenticated;
+grant execute on function private.todo_project(uuid, text, text) to authenticated;
+
+drop policy if exists "members: xem" on public.project_members;
+create policy "members: xem" on public.project_members for select to authenticated
+  using (owner_id = (select auth.uid()) or member_id = (select auth.uid()) or private.is_project_member(owner_id, project_id));
+drop policy if exists "members: chu go, thanh vien tu roi" on public.project_members;
+create policy "members: chu go, thanh vien tu roi" on public.project_members for delete to authenticated
+  using (owner_id = (select auth.uid()) or member_id = (select auth.uid()));
+
+drop policy if exists "projects: thanh vien doc" on public.projects;
+create policy "projects: thanh vien doc" on public.projects for select to authenticated
+  using (private.is_project_member(user_id, id));
+
+drop policy if exists "works: thanh vien" on public.works;
+create policy "works: thanh vien" on public.works for all to authenticated
+  using (private.is_project_member(user_id, project_id))
+  with check (private.is_project_member(user_id, project_id));
+
+drop policy if exists "todos: thanh vien" on public.todos;
+create policy "todos: thanh vien" on public.todos for all to authenticated
+  using (private.is_project_member(user_id, private.todo_project(user_id, work_id, project_id)))
+  with check (private.is_project_member(user_id, private.todo_project(user_id, work_id, project_id)));
+
+-- Thêm thành viên bằng email. Chỉ chủ project gọi được, và chỉ thêm được người đã có tài khoản.
+create or replace function public.add_project_member(pid text, member_email text) returns public.project_members
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := (select auth.uid());
+  my_email text;
+  target uuid;
+  clean text := lower(trim(member_email));
+  row public.project_members;
+begin
+  if me is null then raise exception 'NOT_SIGNED_IN'; end if;
+  if not exists (select 1 from public.projects p where p.user_id = me and p.id = pid) then raise exception 'NOT_OWNER'; end if;
+  select u.email into my_email from auth.users u where u.id = me;
+  select u.id into target from auth.users u where lower(u.email) = clean limit 1;
+  if target is null then raise exception 'NO_ACCOUNT'; end if;
+  if target = me then raise exception 'SELF'; end if;
+  insert into public.project_members (owner_id, project_id, member_id, email, owner_email)
+  values (me, pid, target, clean, coalesce(my_email, ''))
+  on conflict (owner_id, project_id, member_id) do update set email = excluded.email
+  returning * into row;
+  return row;
+end;
+$$;
+revoke all on function public.add_project_member(text, text) from public, anon;
+grant execute on function public.add_project_member(text, text) to authenticated;

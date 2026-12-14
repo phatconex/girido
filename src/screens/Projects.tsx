@@ -3,18 +3,63 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import GG from '../lib/logic';
 import type { Project, Todo, Work } from '../lib/logic';
-import { useApp } from '../app-context';
+import { useApp, type Share } from '../app-context';
+import { peopleOf, isShared, shortName, initial } from '../sharing';
 import { useDialogs } from '../dialogs';
 import { Icon, Progress, fmtShort } from '../ui';
 
 const ROW = 50, X = [0, 262, 572];
 /** Chiều cao tối thiểu của một nhánh: đủ chỗ cho nút công việc có tên dài hai dòng, để hai nhánh ít việc không đè lên nhau. */
 const BRANCH_MIN = 96;
+/** Hộp thành viên của một project: chủ project thêm người bằng email và gỡ người; thành viên chỉ xem. */
+function MembersBody({ project, me, share, onChanged }: { project: Project; me: string; share: Share; onChanged: (text: string) => void }) {
+  const { state } = useApp();
+  const live = state.projects.find((x) => x.id === project.id) || project;          // danh sách cập nhật ngay sau khi thêm, gỡ
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const mine = !live.ownerId, owner = mine ? me : live.ownerEmail || '';
+  const run = (job: Promise<string>, ok: string, then?: () => void) => {
+    setBusy(true); setError('');
+    void job.then((err) => { setBusy(false); if (err) setError(err); else { onChanged(ok); then?.(); } });
+  };
+  const add = () => {
+    const v = email.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { setError('Email này chưa đúng dạng.'); return; }
+    run(share.addMember(live.id, v), 'Đã thêm ' + v, () => setEmail(''));
+  };
+  return (
+    <div className="ga-stack ga-stack--tight">
+      <ul className="mk-people">
+        <li className="mk-person"><span className="mk-who mk-who--owner" aria-hidden="true">{initial(owner)}</span><span className="mk-person__mail">{owner || 'Chủ project'}{owner === me ? ' (bạn)' : ''}</span><span className="gg-chip gg-chip--sun">Chủ project</span></li>
+        {(live.members || []).map((m) => (
+          <li className="mk-person" key={m.id}>
+            <span className="mk-who" aria-hidden="true">{initial(m.email)}</span>
+            <span className="mk-person__mail">{m.email}{m.email === me ? ' (bạn)' : ''}</span>
+            {mine && <button className="mk-tool mk-tool--danger" id={'member-remove-' + m.id} type="button" disabled={busy} onClick={() => run(share.removeMember(live.id, m.id), 'Đã gỡ ' + m.email)}>Gỡ</button>}
+          </li>
+        ))}
+      </ul>
+      {mine ? (
+        <>
+          <label className="mk-field">Thêm người bằng email
+            <input className="gg-input" id="member-email" type="email" autoComplete="off" placeholder="ban@email.com" value={email} disabled={busy}
+              onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add(); } }} />
+          </label>
+          <p className="gg-muted">Người được thêm phải có tài khoản Girido bằng đúng email này. Họ xem được cả project, thêm, sửa, tick và xóa công việc, việc trong đó; họ không đổi tên hay xóa được project, và không thêm được người khác.</p>
+        </>
+      ) : <p className="gg-muted">Bạn là thành viên của project này. Chỉ chủ project thêm hoặc gỡ được người.</p>}
+      {error && <p className="mk-error" role="alert">{error}</p>}
+      {mine && <div className="ga-dialog__actions"><button className="gg-btn" id="member-add" type="button" disabled={busy} onClick={add}>{busy ? 'Đang thêm…' : 'Thêm vào project'}</button></div>}
+    </div>
+  );
+}
+
 const pad2 = (n: number) => (n < 10 ? '0' + n : '' + n);
 const at = (x: number, top: number): CSSProperties => ({ left: x, top });
 
 export default function Projects() {
-  const { state: st, store, today, params, go, apply, tick, editTodo } = useApp();
+  const { state: st, store, today, params, go, apply, tick, editTodo, account } = useApp();
   const dialogs = useDialogs();
   const [open, setOpen] = useState<Record<string, boolean>>({});   // open[workId]: đang mở hết các việc đã xong
   const p: Project | undefined = st.projects.find((x) => x.id === params) || st.projects[0];
@@ -57,9 +102,19 @@ export default function Projects() {
     });
   };
   // work có giá trị: thêm vào công việc đó; không có: thêm thẳng vào project (việc chung)
+  const people = peopleOf(st, p), theirs = !!p.ownerId;             // theirs: project của người khác chia sẻ cho mình
+  const openMembers = () => { if (account) dialogs.sheet('Thành viên của "' + p.name + '"', <MembersBody project={p} me={st.me || account.email.toLowerCase()} share={account.share} onChanged={(text) => dialogs.toast(text)} />); };
+  const leave = () => {
+    if (!account || !p.ownerId) return;
+    const ownerId = p.ownerId;
+    void dialogs.confirm({ title: 'Rời project "' + p.name + '"?', body: 'Bạn sẽ không còn thấy project này và các việc trong đó. Việc đã làm vẫn còn lại cho những người khác.', yes: 'Rời project', danger: true }).then((ok) => {
+      if (!ok) return;
+      void account.share.leave(ownerId, p.id).then((err) => { dialogs.toast(err || 'Đã rời project'); if (!err) go('#project'); });
+    });
+  };
   const addLeaf = (w?: Work) => {
-    void dialogs.askTodo({ title: 'Thêm việc cho "' + (w ? w.name : p.name) + '"', date: today, yes: 'Thêm việc', noDate: true, today }).then((r) => {
-      if (r && !('danger' in r)) apply((s) => GG.addTodo(s, w ? { workId: w.id, text: r.text, date: r.date } : { workId: '', projectId: p.id, text: r.text, date: r.date }));
+    void dialogs.askTodo({ title: 'Thêm việc cho "' + (w ? w.name : p.name) + '"', date: today, yes: 'Thêm việc', noDate: true, today, people, me: st.me }).then((r) => {
+      if (r && !('danger' in r)) apply((s) => GG.addTodo(s, w ? { workId: w.id, text: r.text, date: r.date, assignee: r.assignee } : { workId: '', projectId: p.id, text: r.text, date: r.date, assignee: r.assignee }));
     });
   };
   const addWork = () => {
@@ -103,6 +158,7 @@ export default function Projects() {
         <div className={'mk-node mk-leaf' + (t.done ? ' is-done' : '')} key={t.id} style={at(X[2], y)}>
           <button className="mk-leaf__dot" id={'leaf-' + t.id} type="button" aria-pressed={t.done} aria-label={(t.done ? 'Bỏ tick: ' : 'Xong: ') + t.text} onClick={(e) => tick(t, e.currentTarget)}>{t.done ? '✓' : ''}</button>
           <button className="mk-leaf__text" id={'leaf-edit-' + t.id} type="button" aria-label={'Sửa: ' + t.text} title={t.text} onClick={() => editTodo(t)}>{t.text}{t.subs?.length ? ' (' + t.subs.filter((s) => s.done).length + '/' + t.subs.length + ')' : ''}</button>
+          {t.assignee && <span className={'mk-who' + (t.assignee === st.me ? ' mk-who--me' : '')} title={'Giao cho ' + t.assignee} aria-label={'Giao cho ' + shortName(t.assignee)}>{initial(t.assignee)}</span>}
           <span className={'gg-chip' + (isNow ? ' gg-chip--sun' : late ? ' gg-chip--ember' : !t.date ? ' mk-chip--open' : '')}>{isNow ? 'Hôm nay' : !t.date ? 'Chưa hẹn' : (late ? 'Trễ ' : '') + fmtShort(t.date)}</span>
         </div>,
       );
@@ -138,18 +194,24 @@ export default function Projects() {
         <div className="mk-head">
           <p className="mk-h1 mk-grow">Project</p>
           <div className="mk-tools">
-            <button className="mk-tool" id="rename-project" type="button" onClick={renameProject}><Icon name="edit" />Đổi tên</button>
-            <button className="mk-tool mk-tool--danger" id="delete-project" type="button" onClick={deleteProject}><Icon name="trash" />Xóa</button>
+            {account && <button className="mk-tool" id="project-members" type="button" onClick={openMembers}><Icon name="people" />Thành viên{people.length > 1 ? ' · ' + people.length : ''}</button>}
+            {theirs
+              ? <button className="mk-tool mk-tool--danger" id="leave-project" type="button" onClick={leave}>Rời project</button>
+              : <>
+                <button className="mk-tool" id="rename-project" type="button" onClick={renameProject}><Icon name="edit" />Đổi tên</button>
+                <button className="mk-tool mk-tool--danger" id="delete-project" type="button" onClick={deleteProject}><Icon name="trash" />Xóa</button>
+              </>}
           </div>
         </div>
         <div className="mk-ptabs" role="group" aria-label="Chọn project">
           {st.projects.map((q) => (
             <button className={'mk-ptab' + (q.id === p.id ? ' is-on' : '')} id={'proj-' + q.id} key={q.id} type="button" aria-pressed={q.id === p.id} onClick={() => go('#project-' + q.id)}>
-              <span className="mk-ptab__name">{q.name}</span><span className="mk-ptab__pct">{GG.projectStats(st, q.id).pct}%</span>
+              {isShared(q) && <Icon name="people" />}<span className="mk-ptab__name">{q.name}</span><span className="mk-ptab__pct">{GG.projectStats(st, q.id).pct}%</span>
             </button>
           ))}
           <button className="mk-ptab mk-ptab--new" id="proj-new" type="button" onClick={newProject}><Icon name="plus" />Project mới</button>
         </div>
+        {theirs && <p className="mk-sharednote"><Icon name="people" />Project của {p.ownerEmail || 'người khác'}. Bạn là thành viên: thêm, sửa và tick việc được, và mọi người trong project đều thấy.</p>}
         <p className="gg-muted">Project nhỏ thì thêm việc thẳng vào "Việc chung"; project lớn thì chia thành các công việc. Bấm vòng tròn để tick xong, bấm chữ để sửa.</p>
       </section>
       <div className="mk-mindwrap">
