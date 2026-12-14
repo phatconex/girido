@@ -171,6 +171,9 @@ const GG = {};
      Việc đó chỉ hiện trong mindmap của project, không thuộc ngày nào và không bao giờ bị coi là trễ.
      Việc lẻ thì luôn phải có ngày, vì nó chỉ hiện ở màn Hôm nay theo ngày. */
   function okDate(date, inProject) { return GG.isDate(date) || (date === '' && inProject); }
+  /* Ghi chú của một việc: chữ tự do, giữ xuống dòng, tối đa NOTE_MAX ký tự. Rỗng thì việc không có trường note. */
+  GG.NOTE_MAX = 2000;
+  function noteOf(v) { return typeof v === 'string' ? v.replace(/\r\n?/g, '\n').trim().slice(0, GG.NOTE_MAX) : ''; }
   GG.addTodo = function (st, t) {
     var text = clean(t && t.text), todo;
     if (!t || !text || !okDate(t.date, !!(t.workId || t.projectId))) return st;
@@ -178,6 +181,7 @@ const GG = {};
     todo = { id: GG.newId('t'), workId: t.workId, text: text, date: t.date, done: false, doneAt: null };
     if (t.workId === '' && t.projectId) todo.projectId = t.projectId;
     if (clean(t.assignee) && (t.workId || t.projectId)) todo.assignee = clean(t.assignee).toLowerCase();
+    if (noteOf(t.note)) todo.note = noteOf(t.note);
     return withState(st, { todos: st.todos.concat([todo]) });
   };
   function mapTodo(st, id, fn) {
@@ -195,9 +199,11 @@ const GG = {};
     }
     if ('workId' in patch) { if (patch.workId !== '' && !GG.findWork(st, patch.workId)) return st; p.workId = patch.workId; }
     var who = 'assignee' in patch ? clean(patch.assignee).toLowerCase() : null;
+    var note = 'note' in patch ? noteOf(patch.note) : null;
     return mapTodo(st, id, function (t) {
       var o = assign(t, p), k, same = true;
       if (who !== null) { if (who && (o.workId || o.projectId)) o.assignee = who; else delete o.assignee; }
+      if (note !== null) { if (note) o.note = note; else delete o.note; }
       for (k in o) if (o[k] !== t[k]) same = false;
       for (k in t) if (!(k in o)) same = false;
       return same ? t : o;
@@ -331,6 +337,7 @@ const GG = {};
       if (t.pomos != null && !(typeof t.pomos === 'number' && t.pomos === Math.floor(t.pomos) && t.pomos >= 0)) return fail('Việc thứ ' + (i + 1) + ' có số pomodoro sai dạng.');
       out = { id: t.id, workId: t.workId, text: t.text.trim(), date: t.date, done: t.done, doneAt: t.doneAt == null ? null : t.doneAt };
       if (t.pomos) out.pomos = t.pomos;
+      if (noteOf(t.note)) out.note = noteOf(t.note);
       if (typeof t.assignee === 'string' && t.assignee.trim() && (t.workId || t.projectId)) out.assignee = t.assignee.trim().toLowerCase();
       if (t.projectId != null && t.workId === '') {
         if (!projectIds[t.projectId]) return fail('Việc thứ ' + (i + 1) + ' trỏ tới project "' + t.projectId + '" không có trong file.');

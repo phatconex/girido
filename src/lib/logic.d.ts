@@ -5,7 +5,7 @@ export interface Project { id: string; name: string; createdAt: string; works: W
 export interface Sub { id: string; text: string; done: boolean }
 /** `workId` rỗng: việc không nằm trong công việc nào. Khi đó có `projectId` là việc nằm thẳng trong project, không có là việc lẻ.
     `date` rỗng: việc trong project chưa hẹn ngày (việc lẻ thì luôn có ngày). `pomos`: số pomodoro đã xong. `subs`: các mục con. */
-export interface Todo { id: string; workId: string; projectId?: string; text: string; date: string; done: boolean; doneAt: string | null; pomos?: number; subs?: Sub[]; assignee?: string }
+export interface Todo { id: string; workId: string; projectId?: string; text: string; date: string; done: boolean; doneAt: string | null; pomos?: number; subs?: Sub[]; assignee?: string; /** Ghi chú tự do của việc, giữ xuống dòng. */ note?: string }
 export interface Note { id: string; text: string; createdAt: string; updatedAt: string; pinned?: boolean }
 /** `slot`: ô trên khu đất của tháng mà cây ngày này đứng (0 đến SLOTS - 1); không có thì app tự xếp. */
 export interface Day { kind?: string; planted?: boolean; mood?: number; slot?: number }
@@ -55,7 +55,7 @@ declare const GG: {
   addWork(st: State, projectId: string, name: string): State;
   renameWork(st: State, id: string, name: string): State;
   deleteWork(st: State, id: string): State;
-  addTodo(st: State, t: { workId: string; projectId?: string; text: string; date: string; assignee?: string }): State;
+  addTodo(st: State, t: { workId: string; projectId?: string; text: string; date: string; assignee?: string; note?: string }): State;
   addSub(st: State, todoId: string, text: string, nowIso: string): State;
   toggleSub(st: State, todoId: string, subId: string, nowIso: string): State;
   renameSub(st: State, todoId: string, subId: string, text: string): State;
@@ -66,10 +66,12 @@ declare const GG: {
   pinNote(st: State, id: string): State;
   deleteNote(st: State, id: string): State;
   sortNotes(st: State): Note[];
-  updateTodo(st: State, id: string, patch: { text?: string; date?: string; workId?: string; assignee?: string }): State;
+  updateTodo(st: State, id: string, patch: { text?: string; date?: string; workId?: string; assignee?: string; note?: string }): State;
   toggleTodo(st: State, id: string, nowIso: string): State;
   deleteTodo(st: State, id: string): State;
   addPomo(st: State, id: string): State;
+  /** Số ký tự tối đa của ghi chú một việc. */
+  NOTE_MAX: number;
   overdue(st: State, today: string): Todo[];
   carryOver(st: State, ids: string[], today: string): State;
   workStats(st: State, workId: string): { total: number; done: number; status: 'done' | 'now' | 'new' };

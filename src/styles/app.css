@@ -503,3 +503,12 @@ button.mk-pomo__time { padding: 0; border: 0; background: none; color: inherit; 
 .mk-pick--wide { flex: none; width: 100%; }
 .mk-field .mk-pick { margin-top: 6px; }
 .mk-tools { flex-wrap: wrap; justify-content: flex-end; }
+
+/* Ghi chú của một việc */
+textarea.gg-input.mk-notebox { height: auto; min-height: 84px; padding: var(--space-3) var(--space-4); resize: vertical; font-weight: 500; line-height: 22px; }
+.mk-notline { display: flex; align-items: flex-start; gap: 6px; width: 100%; margin: 2px 0 0; padding: 6px 10px 6px 44px; border: 0; border-radius: var(--radius-md); background: none; color: var(--ink-soft); font: 500 14px/20px var(--font-body); text-align: left; cursor: pointer; }
+.mk-notline:hover { background: var(--sand-100, rgba(0, 0, 0, 0.04)); }
+.mk-notline .mk-icon { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.mk-notline span { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: pre-line; overflow-wrap: anywhere; }
+.mk-hasnote { flex: none; display: inline-grid; place-items: center; color: var(--ink-soft); }
+.mk-hasnote .mk-icon { width: 16px; height: 16px; }

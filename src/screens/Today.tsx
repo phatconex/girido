@@ -73,6 +73,11 @@ function Row({ t, sub, extra, canFocus }: { t: Todo; sub?: string; extra?: React
         {extra}
       </div>
     </div>
+    {t.note && (
+      <button className="mk-notline" id={'note-' + t.id} type="button" aria-label={'Ghi chú của: ' + t.text} title="Xem và sửa ghi chú" onClick={() => editTodo(t)}>
+        <Icon name="note" /><span>{t.note}</span>
+      </button>
+    )}
     {(subs.length > 0 || adding) && (
       <div className="mk-subs">
         {subs.map((s) => (

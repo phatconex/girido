@@ -124,6 +124,8 @@ alter table public.project_members enable row level security;
 
 -- Người được giao một việc trong project chung (email); null là việc của cả nhóm.
 alter table public.todos add column if not exists assignee text;
+-- Ghi chú tự do của một việc (link, kết quả, điều cần nhớ)
+alter table public.todos add column if not exists note text check (note is null or char_length(note) <= 2000);
 
 -- Hai hàm dưới chạy với quyền của người tạo (security definer) để chính sách của bảng này hỏi được bảng kia mà không vòng lặp.
 -- Chúng nằm trong schema `private`, không lộ ra API; chỉ cơ sở dữ liệu tự gọi khi xét quyền.

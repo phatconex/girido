@@ -235,10 +235,10 @@ export default function Shell({ store, account }: { store: Store; account: Accou
     };
     const editTodo = (t: Todo) => {
       const now = store.state(), people = peopleOf(now, projectOf(now, t));
-      void dialogs.askTodo({ title: 'Sửa việc', text: t.text, date: t.date, danger: 'Xóa việc', noDate: !!(t.workId || t.projectId), today: todayRef.current, people, assignee: t.assignee, me: now.me }).then((r) => {
+      void dialogs.askTodo({ title: 'Sửa việc', text: t.text, date: t.date, danger: 'Xóa việc', noDate: !!(t.workId || t.projectId), today: todayRef.current, people, assignee: t.assignee, me: now.me, note: t.note }).then((r) => {
         if (!r) return;
         if ('danger' in r) { apply((s) => GG.deleteTodo(s, t.id)); dialogs.toast('Đã xóa việc'); return; }
-        apply((s) => GG.updateTodo(s, t.id, { text: r.text, date: r.date, ...('assignee' in r ? { assignee: r.assignee } : {}) }));
+        apply((s) => GG.updateTodo(s, t.id, { text: r.text, date: r.date, note: r.note, ...('assignee' in r ? { assignee: r.assignee } : {}) }));
       });
     };
     const tick = (t: Todo, el?: Element | null) => {

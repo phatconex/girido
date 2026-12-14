@@ -9,7 +9,7 @@ export interface MemberRow { owner_id: string; project_id: string; member_id: st
 /** Người đang đăng nhập, để phân biệt dòng của mình với dòng của project được chia sẻ. */
 export interface Me { userId: string; email: string }
 /** `work_id` null: việc không nằm trong công việc nào; khi đó `project_id` có giá trị là việc nằm thẳng trong project, null là việc lẻ. */
-export interface TodoRow { id: string; work_id: string | null; project_id: string | null; text: string; date: string | null; done: boolean; done_at: string | null; pomos: number; subs: Sub[]; assignee: string | null; pos: number; user_id?: string }
+export interface TodoRow { id: string; work_id: string | null; project_id: string | null; text: string; date: string | null; done: boolean; done_at: string | null; pomos: number; subs: Sub[]; assignee: string | null; note?: string | null; pos: number; user_id?: string }
 export interface NoteRow { id: string; body: string; pinned: boolean; noted_at: string; edited_at: string; pos: number }
 export interface DayRow { date: string; kind: string | null; planted: boolean; mood: number | null; slot: number | null }
 export interface Rows { projects: ProjectRow[]; works: WorkRow[]; todos: TodoRow[]; days: DayRow[]; notes: NoteRow[]; members?: MemberRow[] }
@@ -29,7 +29,7 @@ export function toRows(st: State): Rows {
   });
   const todos = st.todos.map((t: Todo, i): TodoRow => own({
     id: t.id, work_id: t.workId || null, project_id: (!t.workId && t.projectId) || null, text: t.text, date: t.date || null, done: t.done, done_at: t.doneAt,
-    pomos: t.pomos || 0, subs: (t.subs || []).map((s) => ({ id: s.id, text: s.text, done: s.done })), assignee: t.assignee || null, pos: i,
+    pomos: t.pomos || 0, subs: (t.subs || []).map((s) => ({ id: s.id, text: s.text, done: s.done })), assignee: t.assignee || null, note: t.note || null, pos: i,
   }, t.workId ? ownerOfWork.get(t.workId) : t.projectId ? ownerOfProject.get(t.projectId) : undefined));
   const days = Object.keys(st.days).sort().map((date): DayRow => {
     const d: Day = st.days[date];
@@ -63,6 +63,7 @@ export function fromRows(rows: Rows, me?: Me): State {
     if (!t.work_id && t.project_id) todo.projectId = t.project_id;
     if (t.pomos) todo.pomos = t.pomos;
     if (t.assignee) todo.assignee = t.assignee;
+    if (t.note) todo.note = t.note;
     if (Array.isArray(t.subs) && t.subs.length) todo.subs = t.subs.map((s) => ({ id: s.id, text: s.text, done: !!s.done }));
     return todo;
   });

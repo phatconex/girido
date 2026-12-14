@@ -55,7 +55,7 @@ export function createSupabaseRepo(db: SupabaseClient, userId: string, email = '
       const [projects, works, todos, days, notes, members] = await Promise.all([
         all<Rows['projects'][number]>('projects', 'user_id,id,name,created_on,pos', ['created_at', 'pos', 'id'], false),
         all<Rows['works'][number]>('works', 'user_id,id,project_id,name,sort', ['sort', 'id'], false),
-        all<Rows['todos'][number]>('todos', 'user_id,id,work_id,project_id,text,date,done,done_at,pomos,subs,assignee,pos', ['created_at', 'pos', 'id'], false),
+        all<Rows['todos'][number]>('todos', 'user_id,id,work_id,project_id,text,date,done,done_at,pomos,subs,assignee,note,pos', ['created_at', 'pos', 'id'], false),
         all<Rows['days'][number]>('days', 'date,kind,planted,mood,slot', ['date'], true),
         all<Rows['notes'][number]>('notes', 'id,body,pinned,noted_at,edited_at,pos', ['created_at', 'pos', 'id'], true),
         all<NonNullable<Rows['members']>[number]>('project_members', 'owner_id,project_id,member_id,email,owner_email', ['added_at'], false),

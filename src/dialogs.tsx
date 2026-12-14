@@ -9,8 +9,10 @@ export interface AskOpts { title: string; value?: string; placeholder?: string; 
 /** `noDate`: cho phép để việc chưa hẹn ngày (kết quả trả về date rỗng). `today` là ngày điền sẵn khi người dùng bỏ dấu "chưa hẹn". */
 export interface AskTodoOpts { title: string; text?: string; date: string; yes?: string; danger?: string; noDate?: boolean; today?: string;
   /** Project chung: email của những người có thể được giao việc, và người đang được giao. Không đưa thì không hiện ô giao việc. */
-  people?: string[]; assignee?: string; me?: string }
-export interface TodoAnswer { text: string; date: string; assignee?: string }
+  people?: string[]; assignee?: string; me?: string;
+  /** Ghi chú đang có của việc. */
+  note?: string }
+export interface TodoAnswer { text: string; date: string; assignee?: string; note: string }
 export type Danger = { danger: true };
 
 export interface Dialogs {
@@ -76,10 +78,11 @@ function AskTodoBody({ o, done }: { o: AskTodoOpts; done: (v: TodoAnswer | Dange
   const [who, setWho] = useState(o.assignee && people.includes(o.assignee) ? o.assignee : '');
   const whoOptions = useMemo<Option[]>(() => [{ id: '', name: 'Cả nhóm', project: '' }, ...people.map((e) => ({ id: e, name: shortName(e) + (e === o.me ? ' (bạn)' : ''), project: '' }))], [people, o.me]);
   const [text, setText] = useState(o.text || '');
+  const [note, setNote] = useState(o.note || '');
   const [date, setDate] = useState(o.date || o.today || '');
   const [open, setOpen] = useState(!!o.noDate && !o.date);            // true: việc này chưa hẹn ngày
   const input = useRef<HTMLInputElement>(null);
-  const save = () => { if (!text.trim()) { input.current?.focus(); return; } done({ text, date: open ? '' : date || o.date || o.today || '', ...(people.length ? { assignee: who } : {}) }); };
+  const save = () => { if (!text.trim()) { input.current?.focus(); return; } done({ text, date: open ? '' : date || o.date || o.today || '', note, ...(people.length ? { assignee: who } : {}) }); };
   return (
     <div className="ga-stack ga-stack--tight">
       <label className="mk-field">Nội dung
@@ -99,6 +102,9 @@ function AskTodoBody({ o, done }: { o: AskTodoOpts; done: (v: TodoAnswer | Dange
           <Picker id="todo-assignee" cls="mk-pick--wide" options={whoOptions} value={who} onChange={setWho} label="Giao cho" what="người" />
         </div>
       )}
+      <label className="mk-field">Ghi chú
+        <textarea className="gg-input mk-notebox" id="todo-note" rows={3} placeholder="Link, kết quả, điều cần nhớ để sau này xem lại" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
+      </label>
       <div className="ga-dialog__actions">
         {o.danger && <button className="gg-btn gg-btn--clay" id="todo-danger" type="button" onClick={() => done({ danger: true })}>{o.danger}</button>}
         <button className="gg-btn" id="todo-save" type="button" onClick={save}>{o.yes || 'Lưu'}</button>

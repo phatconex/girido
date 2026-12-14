@@ -116,7 +116,7 @@ export default function Projects() {
   };
   const addLeaf = (w?: Work) => {
     void dialogs.askTodo({ title: 'Thêm việc cho "' + (w ? w.name : p.name) + '"', date: today, yes: 'Thêm việc', noDate: true, today, people, me: st.me }).then((r) => {
-      if (r && !('danger' in r)) apply((s) => GG.addTodo(s, w ? { workId: w.id, text: r.text, date: r.date, assignee: r.assignee } : { workId: '', projectId: p.id, text: r.text, date: r.date, assignee: r.assignee }));
+      if (r && !('danger' in r)) apply((s) => GG.addTodo(s, w ? { workId: w.id, text: r.text, date: r.date, assignee: r.assignee, note: r.note } : { workId: '', projectId: p.id, text: r.text, date: r.date, assignee: r.assignee, note: r.note }));
     });
   };
   const addWork = () => {
@@ -159,7 +159,8 @@ export default function Projects() {
       nodes.push(
         <div className={'mk-node mk-leaf' + (t.done ? ' is-done' : '')} key={t.id} style={at(X[2], y)}>
           <button className="mk-leaf__dot" id={'leaf-' + t.id} type="button" aria-pressed={t.done} aria-label={(t.done ? 'Bỏ tick: ' : 'Xong: ') + t.text} onClick={(e) => tick(t, e.currentTarget)}>{t.done ? '✓' : ''}</button>
-          <button className="mk-leaf__text" id={'leaf-edit-' + t.id} type="button" aria-label={'Sửa: ' + t.text} title={t.text} onClick={() => editTodo(t)}>{t.text}{t.subs?.length ? ' (' + t.subs.filter((s) => s.done).length + '/' + t.subs.length + ')' : ''}</button>
+          <button className="mk-leaf__text" id={'leaf-edit-' + t.id} type="button" aria-label={'Sửa: ' + t.text} title={t.note ? t.text + '\n\nGhi chú: ' + t.note : t.text} onClick={() => editTodo(t)}>{t.text}{t.subs?.length ? ' (' + t.subs.filter((s) => s.done).length + '/' + t.subs.length + ')' : ''}</button>
+          {t.note && <span className="mk-hasnote" title={t.note} aria-label="Có ghi chú"><Icon name="note" /></span>}
           {t.assignee && <span className={'mk-who' + (t.assignee === st.me ? ' mk-who--me' : '')} title={'Giao cho ' + t.assignee} aria-label={'Giao cho ' + shortName(t.assignee)}>{initial(t.assignee)}</span>}
           <span className={'gg-chip' + (isNow ? ' gg-chip--sun' : late ? ' gg-chip--ember' : !t.date ? ' mk-chip--open' : '')}>{isNow ? 'Hôm nay' : !t.date ? 'Chưa hẹn' : (late ? 'Trễ ' : '') + fmtShort(t.date)}</span>
         </div>,
