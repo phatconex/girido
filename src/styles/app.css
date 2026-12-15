@@ -512,3 +512,23 @@ textarea.gg-input.mk-notebox { height: auto; min-height: 84px; padding: var(--sp
 .mk-notline span { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: pre-line; overflow-wrap: anywhere; }
 .mk-hasnote { flex: none; display: inline-grid; place-items: center; color: var(--ink-soft); }
 .mk-hasnote .mk-icon { width: 16px; height: 16px; }
+
+/* Hộp sửa việc: rộng hơn, nội dung xuống dòng được, ghi chú cao */
+.ga-dialog__box:has(#todo-note) { max-width: 680px; }
+textarea.gg-input.mk-textbox { height: auto; min-height: 52px; padding: 13px var(--space-4); resize: none; overflow: hidden; font-weight: 700; line-height: 24px; }
+textarea.gg-input.mk-notebox { min-height: 180px; }
+/* Tên gọi của thành viên */
+.mk-person__who { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.mk-person__who .mk-person__mail { font: 600 13px/16px var(--font-body); color: var(--ink-soft); }
+.mk-person__shown { font: 800 15px/20px var(--font-body); color: var(--ink); overflow-wrap: anywhere; }
+.mk-person__name { width: 100%; min-width: 0; height: 32px; padding: 0 var(--space-2); margin-left: calc(-1 * var(--space-2)); border: 2px solid transparent; border-radius: var(--radius-sm); background: none; color: var(--ink); font: 800 15px/20px var(--font-body); }
+.mk-person__name::placeholder { color: var(--water-text); font-weight: 700; opacity: 0.75; }
+.mk-person__name:hover { border-color: var(--line); }
+.mk-person__name:focus { border-color: var(--line-strong); background: var(--surface); outline: none; }
+/* Lọc việc theo người */
+.mk-filter { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.mk-filter__label { font: 800 13px/16px var(--font-body); color: var(--ink-soft); }
+.mk-fchip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 var(--space-3); border: 2px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: 800 13px/16px var(--font-body); cursor: pointer; }
+.mk-fchip.is-on { border-color: var(--line-strong); background: var(--water-100); color: var(--water-text); }
+.mk-fchip__n { min-width: 20px; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--surface-soft); color: var(--ink-soft); font-size: 12px; text-align: center; }
+.mk-fchip.is-on .mk-fchip__n { background: var(--surface); color: var(--water-text); }

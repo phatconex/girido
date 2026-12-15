@@ -3,7 +3,7 @@
 import type { State, Project, Todo, Day, Sub, Note, Member } from '../lib/logic';
 
 // `user_id` trên một dòng: chủ của dòng đó. Để trống nghĩa là của chính người đang dùng; có giá trị khác là dòng thuộc project người khác chia sẻ.
-export interface ProjectRow { id: string; name: string; created_on: string; pos: number; user_id?: string }
+export interface ProjectRow { id: string; name: string; created_on: string; pos: number; names?: Record<string, string> | null; user_id?: string }
 export interface WorkRow { id: string; project_id: string; name: string; sort: number; user_id?: string }
 export interface MemberRow { owner_id: string; project_id: string; member_id: string; email: string; owner_email: string }
 /** Người đang đăng nhập, để phân biệt dòng của mình với dòng của project được chia sẻ. */
@@ -24,7 +24,9 @@ export function toRows(st: State): Rows {
   const own = <T extends object>(row: T, owner: string | undefined): T => (owner ? { ...row, user_id: owner } : row);
   st.projects.forEach((p: Project, i) => {
     if (p.ownerId) ownerOfProject.set(p.id, p.ownerId);
-    projects.push(own({ id: p.id, name: p.name, created_on: p.createdAt, pos: i }, p.ownerId));
+    const names: Record<string, string> = {};
+    Object.keys(p.names || {}).sort().forEach((k) => { names[k] = p.names![k]; });   // xếp khóa để hai state giống nhau cho ra cùng một dòng
+    projects.push(own({ id: p.id, name: p.name, created_on: p.createdAt, pos: i, names }, p.ownerId));
     p.works.forEach((w) => { if (p.ownerId) ownerOfWork.set(w.id, p.ownerId); works.push(own({ id: w.id, project_id: p.id, name: w.name, sort: w.order }, p.ownerId)); });
   });
   const todos = st.todos.map((t: Todo, i): TodoRow => own({
@@ -54,6 +56,7 @@ export function fromRows(rows: Rows, me?: Me): State {
     if (!mine) { project.ownerId = p.user_id; project.ownerEmail = list[0]?.owner_email || ''; }
     const members: Member[] = list.map((m) => ({ id: m.member_id, email: m.email })).sort((a, b) => (a.email < b.email ? -1 : 1));
     if (members.length) project.members = members;
+    if (p.names && Object.keys(p.names).length) project.names = { ...p.names };
     return project;
   });
   const projectIds = new Set(rows.projects.map((p) => p.id));

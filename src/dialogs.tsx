@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { IconBtn, onEnter } from './ui';
 import { Picker, type Option } from './WorkPicker';
-import { shortName } from './sharing';
+import { nameOf } from './sharing';
 
 export interface ConfirmOpts { title: string; body?: string; yes?: string; no?: string; danger?: boolean }
 export interface AskOpts { title: string; value?: string; placeholder?: string; yes?: string; danger?: string; max?: number }
@@ -10,6 +10,8 @@ export interface AskOpts { title: string; value?: string; placeholder?: string; 
 export interface AskTodoOpts { title: string; text?: string; date: string; yes?: string; danger?: string; noDate?: boolean; today?: string;
   /** Project chung: email của những người có thể được giao việc, và người đang được giao. Không đưa thì không hiện ô giao việc. */
   people?: string[]; assignee?: string; me?: string;
+  /** Tên gọi đã đặt cho từng người (khóa là email). */
+  names?: Record<string, string>;
   /** Ghi chú đang có của việc. */
   note?: string }
 export interface TodoAnswer { text: string; date: string; assignee?: string; note: string }
@@ -76,17 +78,19 @@ function AskBody({ o, done }: { o: AskOpts; done: (v: string | Danger) => void }
 function AskTodoBody({ o, done }: { o: AskTodoOpts; done: (v: TodoAnswer | Danger) => void }) {
   const people = o.people || [];
   const [who, setWho] = useState(o.assignee && people.includes(o.assignee) ? o.assignee : '');
-  const whoOptions = useMemo<Option[]>(() => [{ id: '', name: 'Cả nhóm', project: '' }, ...people.map((e) => ({ id: e, name: shortName(e) + (e === o.me ? ' (bạn)' : ''), project: '' }))], [people, o.me]);
+  const whoOptions = useMemo<Option[]>(() => [{ id: '', name: 'Cả nhóm', project: '' }, ...people.map((e) => ({ id: e, name: nameOf(o, e) + (e === o.me ? ' (bạn)' : ''), project: o.names?.[e] ? e : '' }))], [people, o.me, o.names]);
   const [text, setText] = useState(o.text || '');
   const [note, setNote] = useState(o.note || '');
   const [date, setDate] = useState(o.date || o.today || '');
   const [open, setOpen] = useState(!!o.noDate && !o.date);            // true: việc này chưa hẹn ngày
-  const input = useRef<HTMLInputElement>(null);
-  const save = () => { if (!text.trim()) { input.current?.focus(); return; } done({ text, date: open ? '' : date || o.date || o.today || '', note, ...(people.length ? { assignee: who } : {}) }); };
+  const input = useRef<HTMLTextAreaElement>(null);
+  // ô nội dung cao theo chữ, để việc tên dài đọc được hết mà không phải kéo ngang
+  useEffect(() => { const el = input.current; if (!el) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; }, [text]);
+  const save = () => { if (!text.trim()) { input.current?.focus(); return; } done({ text: text.replace(/\s*\n\s*/g, ' '), date: open ? '' : date || o.date || o.today || '', note, ...(people.length ? { assignee: who } : {}) }); };
   return (
     <div className="ga-stack ga-stack--tight">
       <label className="mk-field">Nội dung
-        <input className="gg-input" id="todo-text" type="text" ref={input} placeholder="Việc cần làm" maxLength={300} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onEnter(save)} />
+        <textarea className="gg-input mk-textbox" id="todo-text" ref={input} rows={1} placeholder="Việc cần làm" maxLength={300} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onEnter(save)} />
       </label>
       <label className="mk-field">Ngày làm
         <input className="gg-input" id="todo-date" type="date" value={open ? '' : date} disabled={open} onChange={(e) => setDate(e.target.value)} />
@@ -103,7 +107,7 @@ function AskTodoBody({ o, done }: { o: AskTodoOpts; done: (v: TodoAnswer | Dange
         </div>
       )}
       <label className="mk-field">Ghi chú
-        <textarea className="gg-input mk-notebox" id="todo-note" rows={3} placeholder="Link, kết quả, điều cần nhớ để sau này xem lại" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
+        <textarea className="gg-input mk-notebox" id="todo-note" rows={7} placeholder="Link, kết quả, điều cần nhớ để sau này xem lại" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
       <div className="ga-dialog__actions">
         {o.danger && <button className="gg-btn gg-btn--clay" id="todo-danger" type="button" onClick={() => done({ danger: true })}>{o.danger}</button>}

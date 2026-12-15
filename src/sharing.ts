@@ -18,6 +18,8 @@ export function peopleOf(st: State, p: Project | null): string[] {
 /** Tên ngắn để hiện: phần trước dấu @ của email. */
 export const shortName = (email: string) => email.split('@')[0];
 export const initial = (email: string) => (email.trim()[0] || '?').toUpperCase();
+/** Tên hiện ra của một người trong project: tên chủ project đã đặt, chưa đặt thì lấy phần trước dấu @ của email. */
+export const nameOf = (p: Pick<Project, 'names'> | null | undefined, email: string) => p?.names?.[email.toLowerCase()] || shortName(email);
 
 const ERRORS: [RegExp, string][] = [
   [/NO_ACCOUNT/, 'Email này chưa có tài khoản Girido. Nhờ bạn ấy tạo tài khoản trước, rồi thêm lại nhé.'],

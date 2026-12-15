@@ -134,7 +134,7 @@ const GG = {};
     return null;
   };
   function mapProject(st, id, fn) {
-    var hit = false, projects = st.projects.map(function (p) { if (p.id !== id) return p; hit = true; return fn(p); });
+    var hit = false, projects = st.projects.map(function (p) { var r; if (p.id !== id) return p; r = fn(p); if (r !== p) hit = true; return r; });   // fn trả lại đúng project cũ thì coi như không đổi
     return hit ? withState(st, { projects: projects }) : st;
   }
   function dropTodosOfWorks(st, workIds, projectId) { return st.todos.filter(function (t) { return workIds.indexOf(t.workId) < 0 && !(projectId && t.projectId === projectId); }); }
@@ -144,6 +144,20 @@ const GG = {};
     return withState(st, { projects: st.projects.concat([{ id: GG.newId('p'), name: name, createdAt: today, works: [] }]) });
   };
   GG.renameProject = function (st, id, name) { name = clean(name); if (!name) return st; return mapProject(st, id, function (p) { return assign(p, { name: name }); }); };
+  /* Tên gọi của một người trong project chung (khóa là email viết thường). Tên rỗng thì bỏ, quay về hiện theo email. */
+  GG.NAME_MAX = 30;
+  GG.setMemberName = function (st, projectId, email, name) {
+    email = clean(email).toLowerCase(); name = clean(name).slice(0, GG.NAME_MAX);
+    if (!email) return st;
+    return mapProject(st, projectId, function (p) {
+      var cur = (p.names && p.names[email]) || '', names, k, o;
+      if (cur === name) return p;
+      names = {}; for (k in (p.names || {})) if (k !== email) names[k] = p.names[k];
+      if (name) names[email] = name;
+      o = assign(p, {}); if (Object.keys(names).length) o.names = names; else delete o.names;
+      return o;
+    });
+  };
   GG.deleteProject = function (st, id) {
     var p = st.projects.filter(function (x) { return x.id === id; })[0]; if (!p) return st;
     return withState(st, { projects: st.projects.filter(function (x) { return x.id !== id; }), todos: dropTodosOfWorks(st, p.works.map(function (w) { return w.id; }), id) });
@@ -323,7 +337,9 @@ const GG = {};
         ids[w.id] = 1; workIds[w.id] = 1; works++;
         list.push({ id: w.id, name: w.name.trim(), order: w.order });
       }
-      projects.push({ id: p.id, name: p.name.trim(), createdAt: p.createdAt, works: list });
+      out = { id: p.id, name: p.name.trim(), createdAt: p.createdAt, works: list };
+      if (isObj(p.names)) { n = {}; for (key in p.names) if (typeof p.names[key] === 'string' && p.names[key].trim()) n[key.toLowerCase()] = p.names[key].trim().slice(0, GG.NAME_MAX); if (Object.keys(n).length) out.names = n; }
+      projects.push(out);
     }
     for (i = 0; i < o.todos.length; i++) {
       t = o.todos[i];

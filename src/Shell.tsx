@@ -234,8 +234,8 @@ export default function Shell({ store, account }: { store: Store; account: Accou
       if (was && !planted()) dialogs.toast('Hôm nay còn việc chưa xong nên cây quay về chờ. Xong hết rồi trồng lại nhé.');
     };
     const editTodo = (t: Todo) => {
-      const now = store.state(), people = peopleOf(now, projectOf(now, t));
-      void dialogs.askTodo({ title: 'Sửa việc', text: t.text, date: t.date, danger: 'Xóa việc', noDate: !!(t.workId || t.projectId), today: todayRef.current, people, assignee: t.assignee, me: now.me, note: t.note }).then((r) => {
+      const now = store.state(), proj = projectOf(now, t), people = peopleOf(now, proj);
+      void dialogs.askTodo({ title: 'Sửa việc', text: t.text, date: t.date, danger: 'Xóa việc', noDate: !!(t.workId || t.projectId), today: todayRef.current, people, assignee: t.assignee, me: now.me, note: t.note, names: proj?.names }).then((r) => {
         if (!r) return;
         if ('danger' in r) { apply((s) => GG.deleteTodo(s, t.id)); dialogs.toast('Đã xóa việc'); return; }
         apply((s) => GG.updateTodo(s, t.id, { text: r.text, date: r.date, note: r.note, ...('assignee' in r ? { assignee: r.assignee } : {}) }));

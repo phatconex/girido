@@ -122,6 +122,9 @@ create table if not exists public.project_members (
 create index if not exists project_members_member_idx on public.project_members (member_id);
 alter table public.project_members enable row level security;
 
+-- Tên gọi chủ project đặt cho từng người trong project: {"email": "tên"}
+alter table public.projects add column if not exists names jsonb not null default '{}'::jsonb;
+
 -- Người được giao một việc trong project chung (email); null là việc của cả nhóm.
 alter table public.todos add column if not exists assignee text;
 -- Ghi chú tự do của một việc (link, kết quả, điều cần nhớ)

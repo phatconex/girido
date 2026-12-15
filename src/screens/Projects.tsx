@@ -5,7 +5,7 @@ import type { Store } from '../data/store';
 import GG from '../lib/logic';
 import type { Project, Todo, Work } from '../lib/logic';
 import { useApp, type Share } from '../app-context';
-import { peopleOf, isShared, shortName, initial } from '../sharing';
+import { peopleOf, isShared, nameOf, initial } from '../sharing';
 import { useDialogs } from '../dialogs';
 import { Icon, Progress, fmtShort } from '../ui';
 
@@ -20,6 +20,7 @@ export function MembersBody({ project, me, share, store, onChanged }: { project:
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [draft, setDraft] = useState<Record<string, string>>({});     // tên đang gõ dở của từng người
   const mine = !live.ownerId, owner = mine ? me : live.ownerEmail || '';
   const run = (job: Promise<string>, ok: string, then?: () => void) => {
     setBusy(true); setError('');
@@ -30,15 +31,32 @@ export function MembersBody({ project, me, share, store, onChanged }: { project:
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { setError('Email này chưa đúng dạng.'); return; }
     run(share.addMember(live.id, v), 'Đã thêm ' + v, () => setEmail(''));
   };
+  const saveName = (mail: string) => {
+    if (!(mail in draft)) return;
+    const v = draft[mail];
+    setDraft((d) => { const o = { ...d }; delete o[mail]; return o; });
+    store.apply((s) => GG.setMemberName(s, live.id, mail, v));
+  };
+  // Mỗi người: tên gọi (chủ project sửa được ngay tại chỗ) và email bên dưới.
+  const who = (mail: string, key: string) => (
+    <span className="mk-person__who">
+      {mine && mail
+        ? <input className="mk-person__name" id={'member-name-' + key} type="text" aria-label={'Tên gọi của ' + mail} placeholder="Đặt tên gọi" maxLength={GG.NAME_MAX}
+            value={mail in draft ? draft[mail] : live.names?.[mail] || ''} onChange={(e) => setDraft((d) => ({ ...d, [mail]: e.target.value }))} onBlur={() => saveName(mail)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); } }} />
+        : <b className="mk-person__shown">{mail ? nameOf(live, mail) : 'Chủ project'}</b>}
+      <span className="mk-person__mail">{mail}{mail && mail === me ? ' (bạn)' : ''}</span>
+    </span>
+  );
   return (
     <div className="ga-stack ga-stack--tight">
       <ul className="mk-people">
-        <li className="mk-person"><span className="mk-who mk-who--owner" aria-hidden="true">{initial(owner)}</span><span className="mk-person__mail">{owner || 'Chủ project'}{owner === me ? ' (bạn)' : ''}</span><span className="gg-chip gg-chip--sun">Chủ project</span></li>
+        <li className="mk-person"><span className="mk-who mk-who--owner" aria-hidden="true">{initial(owner ? nameOf(live, owner) : '?')}</span>{who(owner, 'owner')}<span className="gg-chip gg-chip--sun">Chủ project</span></li>
         {(live.members || []).map((m) => (
           <li className="mk-person" key={m.id}>
-            <span className="mk-who" aria-hidden="true">{initial(m.email)}</span>
-            <span className="mk-person__mail">{m.email}{m.email === me ? ' (bạn)' : ''}</span>
-            {mine && <button className="mk-tool mk-tool--danger" id={'member-remove-' + m.id} type="button" disabled={busy} onClick={() => run(share.removeMember(live.id, m.id), 'Đã gỡ ' + m.email)}>Gỡ</button>}
+            <span className="mk-who" aria-hidden="true">{initial(nameOf(live, m.email))}</span>
+            {who(m.email, m.id)}
+            {mine && <button className="mk-tool mk-tool--danger" id={'member-remove-' + m.id} type="button" disabled={busy} onClick={() => run(share.removeMember(live.id, m.id), 'Đã gỡ ' + nameOf(live, m.email))}>Gỡ</button>}
           </li>
         ))}
       </ul>
@@ -48,7 +66,7 @@ export function MembersBody({ project, me, share, store, onChanged }: { project:
             <input className="gg-input" id="member-email" type="email" autoComplete="off" placeholder="ban@email.com" value={email} disabled={busy}
               onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add(); } }} />
           </label>
-          <p className="gg-muted">Người được thêm phải có tài khoản Girido bằng đúng email này. Họ xem được cả project, thêm, sửa, tick và xóa công việc, việc trong đó; họ không đổi tên hay xóa được project, và không thêm được người khác.</p>
+          <p className="gg-muted">Gõ vào ô tên để đặt tên gọi cho từng người; tên này hiện ở chỗ giao việc và trên mindmap. Người được thêm phải có tài khoản Girido bằng đúng email này. Họ xem được cả project, thêm, sửa, tick và xóa công việc, việc trong đó; họ không đổi tên hay xóa được project, và không thêm được người khác.</p>
         </>
       ) : <p className="gg-muted">Bạn là thành viên của project này. Chỉ chủ project thêm hoặc gỡ được người.</p>}
       {error && <p className="mk-error" role="alert">{error}</p>}
@@ -64,6 +82,7 @@ export default function Projects() {
   const { state: st, store, today, params, go, apply, tick, editTodo, account } = useApp();
   const dialogs = useDialogs();
   const [open, setOpen] = useState<Record<string, boolean>>({});   // open[workId]: đang mở hết các việc đã xong
+  const [pick, setPick] = useState('');                             // lọc theo người: '' tất cả, '@team' việc chưa giao ai, còn lại là email
   const p: Project | undefined = st.projects.find((x) => x.id === params) || st.projects[0];
 
   const newProject = () => {
@@ -115,10 +134,16 @@ export default function Projects() {
     });
   };
   const addLeaf = (w?: Work) => {
-    void dialogs.askTodo({ title: 'Thêm việc cho "' + (w ? w.name : p.name) + '"', date: today, yes: 'Thêm việc', noDate: true, today, people, me: st.me }).then((r) => {
+    void dialogs.askTodo({ title: 'Thêm việc cho "' + (w ? w.name : p.name) + '"', date: today, yes: 'Thêm việc', noDate: true, today, people, me: st.me, names: p.names, assignee: people.includes(who) ? who : undefined }).then((r) => {
       if (r && !('danger' in r)) apply((s) => GG.addTodo(s, w ? { workId: w.id, text: r.text, date: r.date, assignee: r.assignee, note: r.note } : { workId: '', projectId: p.id, text: r.text, date: r.date, assignee: r.assignee, note: r.note }));
     });
   };
+  // Lọc theo người (chỉ có ở project chung). Lọc không đổi dữ liệu, chỉ chọn việc nào hiện trên mindmap.
+  const TEAM = '@team', who = pick === TEAM || people.includes(pick) ? pick : '';
+  const inProject = (t: Todo) => (t.workId ? p.works.some((w) => w.id === t.workId) : t.projectId === p.id);
+  const match = (t: Todo, f: string) => !f || (f === TEAM ? !t.assignee : t.assignee === f);
+  const left = (f: string) => st.todos.filter((t) => inProject(t) && !t.done && match(t, f)).length;
+  const filters = people.length > 1 ? [{ id: '', name: 'Tất cả' }, ...people.map((e) => ({ id: e, name: e === st.me ? 'Của mình' : nameOf(p, e) })), { id: TEAM, name: 'Cả nhóm' }] : [];
   const addWork = () => {
     void dialogs.ask({ title: 'Công việc mới của "' + p.name + '"', placeholder: 'Chia project thành công việc gì?', yes: 'Thêm công việc' }).then((v) => { if (typeof v === 'string') apply((s) => GG.addWork(s, p.id, v)); });
   };
@@ -128,8 +153,9 @@ export default function Projects() {
   let y = 8;
   // Nhánh đầu là "việc chung": việc nằm thẳng trong project. Nó hiện khi project chưa có công việc nào, hoặc đã có việc chung.
   const direct = GG.directTodos(st, p.id), showDirect = direct.length > 0 || !works.length;
-  const branches: { id: string; work?: Work; list: Todo[] }[] = (showDirect ? [{ id: 'direct-' + p.id, list: direct }] : [] as { id: string; work?: Work; list: Todo[] }[])
-    .concat(works.map((w) => ({ id: w.id, work: w, list: st.todos.filter((t) => t.workId === w.id) })));
+  const branches: { id: string; work?: Work; list: Todo[] }[] = (showDirect ? [{ id: 'direct-' + p.id, list: direct.filter((t) => match(t, who)) }] : [] as { id: string; work?: Work; list: Todo[] }[])
+    .concat(works.map((w) => ({ id: w.id, work: w, list: st.todos.filter((t) => t.workId === w.id && match(t, who)) })))
+    .filter((b) => !who || b.list.length > 0);                      // đang lọc thì ẩn nhánh không có việc nào khớp
   branches.forEach((b) => {
     const w = { id: b.id }, wi = b.work ? works.indexOf(b.work) : -1;
     const doneCount = b.list.filter((t) => t.done).length;
@@ -161,7 +187,7 @@ export default function Projects() {
           <button className="mk-leaf__dot" id={'leaf-' + t.id} type="button" aria-pressed={t.done} aria-label={(t.done ? 'Bỏ tick: ' : 'Xong: ') + t.text} onClick={(e) => tick(t, e.currentTarget)}>{t.done ? '✓' : ''}</button>
           <button className="mk-leaf__text" id={'leaf-edit-' + t.id} type="button" aria-label={'Sửa: ' + t.text} title={t.note ? t.text + '\n\nGhi chú: ' + t.note : t.text} onClick={() => editTodo(t)}>{t.text}{t.subs?.length ? ' (' + t.subs.filter((s) => s.done).length + '/' + t.subs.length + ')' : ''}</button>
           {t.note && <span className="mk-hasnote" title={t.note} aria-label="Có ghi chú"><Icon name="note" /></span>}
-          {t.assignee && <span className={'mk-who' + (t.assignee === st.me ? ' mk-who--me' : '')} title={'Giao cho ' + t.assignee} aria-label={'Giao cho ' + shortName(t.assignee)}>{initial(t.assignee)}</span>}
+          {t.assignee && <span className={'mk-who' + (t.assignee === st.me ? ' mk-who--me' : '')} title={'Giao cho ' + nameOf(p, t.assignee)} aria-label={'Giao cho ' + nameOf(p, t.assignee)}>{initial(nameOf(p, t.assignee))}</span>}
           <span className={'gg-chip' + (isNow ? ' gg-chip--sun' : late ? ' gg-chip--ember' : !t.date ? ' mk-chip--open' : '')}>{isNow ? 'Hôm nay' : !t.date ? 'Chưa hẹn' : (late ? 'Trễ ' : '') + fmtShort(t.date)}</span>
         </div>,
       );
@@ -214,7 +240,18 @@ export default function Projects() {
           ))}
           <button className="mk-ptab mk-ptab--new" id="proj-new" type="button" onClick={newProject}><Icon name="plus" />Project mới</button>
         </div>
-        {theirs && <p className="mk-sharednote"><Icon name="people" />Project của {p.ownerEmail || 'người khác'}. Bạn là thành viên: thêm, sửa và tick việc được, và mọi người trong project đều thấy.</p>}
+        {theirs && <p className="mk-sharednote"><Icon name="people" />Project của {p.ownerEmail ? nameOf(p, p.ownerEmail) : 'người khác'}. Bạn là thành viên: thêm, sửa và tick việc được, và mọi người trong project đều thấy.</p>}
+        {filters.length > 0 && (
+          <div className="mk-filter" role="group" aria-label="Lọc việc theo người">
+            <span className="mk-filter__label">Xem việc</span>
+            {filters.map((f) => (
+              <button className={'mk-fchip' + (f.id === who ? ' is-on' : '')} id={'filter-' + (f.id || 'all')} key={f.id} type="button" aria-pressed={f.id === who} title={f.id === TEAM ? 'Việc chưa giao riêng cho ai' : f.id || undefined} onClick={() => setPick(f.id)}>
+                {f.name}<span className="mk-fchip__n">{left(f.id)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {who && !branches.length && <p className="mk-empty">Không có việc nào {who === TEAM ? 'của cả nhóm' : who === st.me ? 'giao riêng cho bạn' : 'giao cho ' + nameOf(p, who)} trong project này.</p>}
         <p className="gg-muted">Project nhỏ thì thêm việc thẳng vào "Việc chung"; project lớn thì chia thành các công việc. Bấm vòng tròn để tick xong, bấm chữ để sửa.</p>
       </section>
       <div className="mk-mindwrap">

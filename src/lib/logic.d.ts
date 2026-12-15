@@ -1,7 +1,7 @@
 export interface Work { id: string; name: string; order: number }
 export interface Member { id: string; email: string }
 /** `ownerId` chỉ có ở project của người khác chia sẻ cho mình (kèm `ownerEmail`). `members`: những người được chủ project thêm vào. */
-export interface Project { id: string; name: string; createdAt: string; works: Work[]; ownerId?: string; ownerEmail?: string; members?: Member[] }
+export interface Project { id: string; name: string; createdAt: string; works: Work[]; ownerId?: string; ownerEmail?: string; members?: Member[]; /** Tên gọi do chủ project đặt cho từng người, khóa là email. */ names?: Record<string, string> }
 export interface Sub { id: string; text: string; done: boolean }
 /** `workId` rỗng: việc không nằm trong công việc nào. Khi đó có `projectId` là việc nằm thẳng trong project, không có là việc lẻ.
     `date` rỗng: việc trong project chưa hẹn ngày (việc lẻ thì luôn có ngày). `pomos`: số pomodoro đã xong. `subs`: các mục con. */
@@ -51,6 +51,8 @@ declare const GG: {
   findWork(st: State, workId: string): { project: Project; work: Work } | null;
   addProject(st: State, name: string, today: string): State;
   renameProject(st: State, id: string, name: string): State;
+  NAME_MAX: number;
+  setMemberName(st: State, projectId: string, email: string, name: string): State;
   deleteProject(st: State, id: string): State;
   addWork(st: State, projectId: string, name: string): State;
   renameWork(st: State, id: string, name: string): State;
