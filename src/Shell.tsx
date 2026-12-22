@@ -207,8 +207,9 @@ export default function Shell({ store, account }: { store: Store; account: Accou
     const onFocus = () => { syncDay(); };
     const onLeave = () => { void store.flush(); };
     const id = setInterval(syncDay, 30000);
-    // có project làm chung thì nửa phút tải lại một lần, để thấy việc người khác vừa thêm hay tick (chỉ khi tab đang hiện và không có gì chờ lưu)
-    const pull = setInterval(() => { if (document.visibilityState === 'visible' && store.state().projects.some(isShared)) void store.refresh(); }, 30000);
+    // có project làm chung thì hai phút tải lại một lần, để thấy việc người khác vừa thêm hay tick (chỉ khi tab đang hiện và không có gì chờ lưu).
+    // Mỗi lần tải là 6 câu hỏi tới máy chủ, nên không hỏi dày hơn; quay lại tab thì app vẫn tải lại ngay.
+    const pull = setInterval(() => { if (document.visibilityState === 'visible' && store.state().projects.some(isShared)) void store.refresh(); }, 120000);
     window.addEventListener('focus', onFocus);
     window.addEventListener('pagehide', onLeave);
     document.addEventListener('visibilitychange', onVisible);
